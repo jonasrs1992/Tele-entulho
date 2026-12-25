@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101318">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icone-192.png">
+<link rel="apple-touch-icon" href="./icone-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tele Entulho">
 <title>Tele Entulho · Gestão de caixas</title>
 <style>/* required styles */
 
@@ -1059,6 +1065,24 @@ input[type=checkbox]{accent-color:var(--gold);height:20px;width:20px}
 main.shell>#mapView{max-width:none}
 @media(max-width:352px){#mapFind input{font-size:12px}#mapFind label{padding:0 9px;gap:5px}}
 @media(min-width:760px){#mapView #mapFrame{height:clamp(370px,calc(100dvh - 350px),780px)}}
+#installButton{display:flex;align-items:center;justify-content:center;flex-shrink:0;gap:5px;min-height:38px;padding:0 12px;border-radius:12px;background:var(--gold);color:#211804;font-size:13px}
+#installButton .icon{width:17px;height:17px;stroke-width:2.2}
+#installHelp ol{padding-left:23px;color:var(--bright);font-size:14px;line-height:1.6}
+#installHelp li{padding-left:3px;margin:9px 0}
+#installHelp li::marker{color:var(--action);font-weight:750}
+#installHelp b{color:var(--fg)}
+#installHelp h3{font-size:15px;margin-top:6px}
+#installHelp #installNow,#installHelp #appLink{width:100%;margin-bottom:15px}
+@media(max-width:489px){
+ .top:has(#installButton:not([hidden])) .location{display:none}
+ #installButton{margin-left:auto}
+}
+@media(max-width:356px){
+ #installButton{padding-inline:10px;font-size:12px}
+ #installButton .icon{display:none}
+ #installHelp h2{font-size:19px}
+}
+@media(display-mode:standalone){#installButton{display:none}}
 </style>
 </head>
 <body>
@@ -1067,6 +1091,7 @@ main.shell>#mapView{max-width:none}
 <header class="top shell">
  <div class="brand"><svg width="38" height="32" viewBox="0 0 42 32" fill="currentColor" aria-hidden="true"><path d="M1 4h39l-1.5 4H2ZM4 10h33l-6 16H10Zm9 3 2.7 10h3L17 13Zm11 0-1.7 10h3l2.7-10Z" fill-rule="evenodd"/><path d="M11 28h19v2H11z"/></svg>Tele Entulho</div>
  <span class="location"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Sapiranga, RS</span>
+ <button id="installButton" type="button" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Instalar</button>
  <button id="navSettings" data-view="settings" aria-label="Ajustes"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
 </header>
 <div id="warning" role="status" hidden></div>
@@ -1240,6 +1265,22 @@ main.shell>#mapView{max-width:none}
  </div>
 </nav>
 
+<dialog id="installHelp" aria-labelledby="installTitle">
+ <div class="line head">
+  <h2 id="installTitle">Instalar Tele Entulho</h2>
+  <button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+ </div>
+ <button class="primary" id="installNow" hidden>Instalar agora</button>
+ <h3>No Android</h3>
+ <ol>
+  <li>Abra esta página no <b>Google Chrome</b>. Se estiver no ChatGPT ou no WhatsApp, copie o link e cole no Chrome.</li>
+  <li>Toque nos <b>três pontos (⋮)</b> e escolha <b>Instalar e criar atalho</b> ou <b>Adicionar à tela inicial</b>.</li>
+  <li>Escolha <b>Instalar</b> e confirme.</li>
+ </ol>
+ <p>Se a opção demorar a aparecer, use o mapa por alguns segundos e tente de novo.</p>
+ <input id="appLink" readonly aria-label="Link do app" hidden>
+ <button class="secondary" id="copyAppLink">Copiar link do app</button>
+</dialog>
 <dialog id="deliveryModal" aria-labelledby="deliveryTitle">
  <div class="line head"><h2 id="deliveryTitle">Nova entrega</h2><button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
  <form id="deliveryForm">
@@ -2029,5 +2070,70 @@ render();
 setInterval(()=>{if(view==='boxes'&&!document.hidden&&!document.querySelector('dialog[open]')&&!$('grid').contains(document.activeElement))renderBoxes()},60000);
 </script>
 <script>show("map")</script>
+<script>
+(() => {
+  const install = document.getElementById('installButton');
+  const help = document.getElementById('installHelp');
+  const direct = document.getElementById('installNow');
+  const copy = document.getElementById('copyAppLink');
+  const fallback = document.getElementById('appLink');
+  const standalone = window.matchMedia('(display-mode: standalone)');
+  let pending = null;
+  let installed = false;
+  const refresh = () => {
+    install.hidden = installed || standalone.matches || !!navigator.standalone;
+    direct.hidden = !pending;
+    if (install.hidden && help.open) help.close();
+  };
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    pending = event;
+    refresh();
+  });
+  window.addEventListener('appinstalled', () => {
+    installed = true;
+    pending = null;
+    refresh();
+  });
+  standalone.addEventListener?.('change', refresh);
+  async function requestInstall() {
+    if (pending) {
+      const prompt = pending;
+      pending = null;
+      if (help.open) help.close();
+      refresh();
+      try {
+        await prompt.prompt();
+        await prompt.userChoice;
+        return;
+      } catch {
+        // The browser may invalidate a previously offered prompt.
+      }
+    }
+    if (!help.open) help.showModal();
+  }
+  install.onclick = direct.onclick = requestInstall;
+  fallback.value = new URL('./', location.href).href;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(fallback.value);
+      copy.textContent = 'Link copiado';
+    } catch {
+      fallback.hidden = false;
+      fallback.focus();
+      fallback.select();
+    }
+  };
+  help.addEventListener('close', () => {
+    copy.textContent = 'Copiar link do app';
+    fallback.hidden = true;
+  });
+  refresh();
+  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'})
+      .catch(error => console.warn('Não foi possível preparar o acesso offline.', error));
+  }
+})();
+</script>
 </body>
 </html>
