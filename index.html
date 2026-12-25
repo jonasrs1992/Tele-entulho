@@ -925,6 +925,22 @@ input[type=checkbox]{accent-color:var(--gold);height:20px;width:20px}
 .wide{grid-column:1/-1}
 .streetline{grid-template-columns:minmax(0,1fr) 28%}
 #deliveryForm:has(#noClientDelivery:checked) .clientfield{display:none}
+#deliveryLocation{border:1px solid var(--line);border-radius:16px;background:var(--inset);padding:12px}
+#deliveryLocation b{font-size:14px;letter-spacing:-.3px}
+#deliveryGpsStatus{font-size:12px;line-height:1.4;margin:3px 0 0}
+#deliveryGps{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--raised);border:1px solid var(--line);color:var(--sky);font-size:13px;white-space:nowrap;flex:none}
+#deliveryGps .icon{width:18px;height:18px;stroke-width:2}
+#deliveryLocation.marked{border-color:color-mix(in srgb,var(--green) 48%,var(--line))}
+#deliveryLocation.marked b{color:var(--green)}
+#deliveryPreview{border-radius:11px;height:126px;position:relative;overflow:hidden;margin-top:10px}
+#deliveryPreview canvas{display:block;position:absolute;inset:0}
+#deliveryPreview .icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-96%);height:34px;width:34px;stroke-width:1.6px;color:#18202b;fill:var(--gold);filter:drop-shadow(0 2px 2px #0006)}
+#deliveryPreview small{background:var(--surface);border-top-left-radius:7px;color:var(--bright);font-size:10px;position:absolute;right:0;bottom:0;padding:2px 6px}
+#deliveryPreview a{color:inherit}
+#deliveryLocation .pinNote{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--bright);gap:8px}
+#removeDeliveryPin{min-height:40px;color:var(--red);font-size:12px;flex:none;padding:0 3px}
+#deliveryGpsError{color:var(--action);font-size:12px;line-height:1.5;margin:9px 0 0}
+@media(max-width:355px){#deliveryLocation{padding:10px}#deliveryLocation b{font-size:13px}#deliveryGps{padding:0 8px;font-size:12px;gap:4px}}
 .primary,.secondary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 8px;border-radius:14px;font-size:15px;font-weight:750}
 .primary{background:var(--gold);color:#211804}
 .secondary{color:var(--fg);background:var(--raised);border:1px solid var(--line)}
@@ -1290,11 +1306,26 @@ main.shell>#mapView{max-width:none}
    <label class="wide check" id="noClientRow"><input id="noClientDelivery" type="checkbox">Entrega sem cliente</label>
    <label class="wide clientfield">Cliente<input id="name" maxlength="100" placeholder="Nome do cliente" autocomplete="off" required></label>
    <label class="wide clientfield">Telefone<input id="phone" type="tel" maxlength="30" placeholder="(51) 00000-0000" autocomplete="off" required></label>
+   <div id="deliveryLocation" class="wide">
+    <div class="line">
+     <div role="status" aria-atomic="true"><b id="deliveryGpsTitle">Local da entrega</b><p id="deliveryGpsStatus">Use o GPS no local ou preencha o endereço.</p></div>
+     <button type="button" id="deliveryGps"><svg class="icon" aria-hidden="true"><use href="#i-crosshair"/></svg><span>Usar GPS</span></button>
+    </div>
+    <p id="deliveryGpsError" role="alert" hidden></p>
+    <div id="deliveryPinDetails" hidden>
+     <div id="deliveryPreview">
+      <canvas role="img" aria-label="Ponto da entrega no mapa"></canvas>
+      <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+      <small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · IBGE</small>
+     </div>
+     <div class="line pinNote"><span>O mapa e o Waze usarão este ponto. Endereço opcional.</span><button type="button" id="removeDeliveryPin" aria-label="Remover ponto">Remover</button></div>
+    </div>
+   </div>
    <div class="wide streetline">
     <label>Rua ou avenida<input id="street" maxlength="140" placeholder="Nome da rua" autocomplete="off" required></label>
     <label>Número<input id="number" maxlength="20" placeholder="Nº" required></label>
    </div>
-   <label class="wide">Bairro em Sapiranga<select id="bairro" required><option value="">Selecione o bairro</option><option value="Amaral Ribeiro">Amaral Ribeiro</option><option value="Centenário">Centenário</option><option value="Centro">Centro</option><option value="Fazenda Leão">Fazenda Leão</option><option value="Ferrabraz">Ferrabraz</option><option value="Floresta">Floresta</option><option value="Horizonte">Horizonte</option><option value="Industrial">Industrial</option><option value="Itapema">Itapema</option><option value="Oeste">Oeste</option><option value="Quatro Colônias">Quatro Colônias</option><option value="Santa Fé">Santa Fé</option><option value="São Jacó">São Jacó</option><option value="Sete de Setembro">Sete de Setembro</option><option value="São Luiz">São Luiz</option><option value="Vila Irma">Vila Irma</option><option value="Vila Nova">Vila Nova</option><option value="Voo Livre">Voo Livre</option></select></label>
+   <label class="wide"><span id="deliveryBairroLabel">Bairro em Sapiranga</span><select id="bairro" required><option value="">Selecione o bairro</option><option value="Amaral Ribeiro">Amaral Ribeiro</option><option value="Centenário">Centenário</option><option value="Centro">Centro</option><option value="Fazenda Leão">Fazenda Leão</option><option value="Ferrabraz">Ferrabraz</option><option value="Floresta">Floresta</option><option value="Horizonte">Horizonte</option><option value="Industrial">Industrial</option><option value="Itapema">Itapema</option><option value="Oeste">Oeste</option><option value="Quatro Colônias">Quatro Colônias</option><option value="Santa Fé">Santa Fé</option><option value="São Jacó">São Jacó</option><option value="Sete de Setembro">Sete de Setembro</option><option value="São Luiz">São Luiz</option><option value="Vila Irma">Vila Irma</option><option value="Vila Nova">Vila Nova</option><option value="Voo Livre">Voo Livre</option></select></label>
   </div>
   <div class="actions"><button class="primary" id="saveDelivery">Salvar entrega</button></div>
  </form>
@@ -1442,8 +1473,8 @@ function addressOf(b){
   return [b.street,b.number,b.bairro,'Sapiranga - RS'].filter(Boolean).join(', ');
 }
 function waze(b,compact=false){
-  const address=addressOf(b);
   const manual=validPin(b.mapPin);
+  const address=addressOf(b)||(manual&&b.gpsAccuracy!==undefined?['Ponto GPS',b.bairro].filter(Boolean).join(' · '):'');
   if(!manual&&!address)return compact?'':'<p>Sem endereço cadastrado.</p>';
   const url=manual?'https://waze.com/ul?ll='+encodeURIComponent(b.mapPin.join(','))+'&navigate=yes&utm_source=tele_entulho':'https://waze.com/ul?q='+encodeURIComponent(address)+'&utm_source=tele_entulho';
   return '<a class="waze" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'" aria-label="Abrir no Waze: '+esc(address||'Ponto marcado no mapa')+'"><span class="navpin">'+icon('route')+'</span><span><b>'+esc(address||'Ponto marcado no mapa')+'</b><small>Abrir no Waze</small></span>'+icon('arrow')+'</a>';
@@ -1556,6 +1587,78 @@ function clientState(){
   all('.clientfield').forEach(el=>el.hidden=no)
 }
 $('noClientDelivery').onchange=clientState;
+// A fix belongs to the open form until the driver saves the delivery.
+let deliveryPin=null,deliveryRequest=null,suggestedBairro=false;
+const previewFrame=$('deliveryPreview');
+const previewContext=previewFrame.querySelector('canvas').getContext('2d',{alpha:false});
+function drawDeliveryPreview(){
+  if(!deliveryPin||!$('deliveryModal').open||!previewFrame.clientWidth)return;
+  initGeo();
+  drawBaseMap(previewContext,previewFrame,deliveryPin.ll,16.75,true)
+}
+new ResizeObserver(drawDeliveryPreview).observe(previewFrame);
+function districtAt(ll){
+  initGeo();
+  const {x,y}=city.project(ll,18);
+  previewContext.save();
+  previewContext.resetTransform();
+  const match=baseLayers.districts.find(d=>previewContext.isPointInPath(d.path,x,y));
+  previewContext.restore();
+  return match?.name||''
+}
+function displayDeliveryLocation(error=''){
+  const busy=!!deliveryRequest,marked=!!deliveryPin;
+  const accuracy=deliveryPin?.accuracy;
+  $('deliveryLocation').classList.toggle('marked',marked);
+  $('deliveryGpsTitle').textContent=busy?'Localizando…':marked?(accuracy===undefined?'Ponto no mapa':'Local marcado'):'Local da entrega';
+  $('deliveryGpsStatus').textContent=busy?'Aguarde a posição do celular.':!marked?'Use o GPS no local ou preencha o endereço.':
+    accuracy>0?'Precisão de cerca de '+accuracy+' m.':'Confira o ponto no mapa.';
+  $('deliveryGps').querySelector('span').textContent=busy?'Cancelar':accuracy!==undefined?'Atualizar':'Usar GPS';
+  $('deliveryGps').querySelector('use').setAttribute('href',busy?'#i-close':'#i-crosshair');
+  $('deliveryGpsError').textContent=error||(!busy&&accuracy>50?'Precisão baixa. Confira o ponto ou tente novamente a céu aberto.':'');
+  $('deliveryGpsError').hidden=!$('deliveryGpsError').textContent;
+  $('deliveryPinDetails').hidden=!marked;
+  $('deliveryBairroLabel').textContent=suggestedBairro?'Bairro sugerido pelo GPS':'Bairro em Sapiranga';
+  $('removeDeliveryPin').disabled=busy;
+  $('saveDelivery').disabled=busy;
+  for(const key of ['street','number','bairro'])$(key).required=!marked;
+  drawDeliveryPreview()
+}
+$('bairro').onchange=()=>{suggestedBairro=false;$('deliveryBairroLabel').textContent='Bairro em Sapiranga'};
+$('deliveryGps').onclick=async()=>{
+  if(deliveryRequest){
+    deliveryRequest=null;displayDeliveryLocation();return
+  }
+  const request=deliveryRequest=readGps();
+  displayDeliveryLocation();
+  const result=await request;
+  if(deliveryRequest!==request||!$('deliveryModal').open)return;
+  deliveryRequest=null;
+  if(result.error){
+    displayDeliveryLocation(result.error+(deliveryPin?' O ponto anterior foi mantido.':' Você pode preencher o endereço.'));
+    return
+  }
+  deliveryPin=result;
+  if(!$('bairro').value||suggestedBairro){
+    $('bairro').value=districtAt(result.ll);
+    suggestedBairro=!!$('bairro').value
+  }
+  displayDeliveryLocation();
+  // Show the preview and save action together when there is room.
+  const modal=$('deliveryModal');
+  const start=$('deliveryLocation').offsetTop-modal.querySelector('.head').offsetHeight;
+  modal.scrollTop=Math.min(Math.max(0,start-8),modal.scrollHeight-modal.clientHeight)
+};
+$('removeDeliveryPin').onclick=()=>{
+  deliveryPin=null;
+  if(suggestedBairro)$('bairro').value='';
+  suggestedBairro=false;
+  displayDeliveryLocation();
+  $('deliveryGps').focus({preventScroll:true})
+};
+$('deliveryModal').addEventListener('close',()=>{
+  if(!$('deliveryModal').open){deliveryRequest=null;deliveryPin=null}
+});
 function openDelivery(b=null,edit=false){
   selected=b;editing=edit;
   $('deliveryForm').reset();
@@ -1575,6 +1678,9 @@ function openDelivery(b=null,edit=false){
     if(b.bairro&&![...$('bairro').options].some(x=>x.value===b.bairro))$('bairro').add(new Option(b.bairro,b.bairro));
     $('bairro').value=b.bairro||''
   }
+  deliveryRequest=null;suggestedBairro=false;
+  deliveryPin=edit&&validPin(b.mapPin)?{ll:b.mapPin.slice(),accuracy:b.gpsAccuracy}:null;
+  displayDeliveryLocation();
   openModal('deliveryModal')
 }
 $('navDelivery').onclick=()=>{if(pinEdit)endPin(false);if($('detailModal').open)$('detailModal').close();openDelivery()};
@@ -1582,14 +1688,20 @@ $('editDelivery').onclick=()=>{$('detailModal').close();openDelivery(selected,tr
 $('assign').onclick=()=>{$('detailModal').close();openDelivery(selected)};
 $('deliveryForm').onsubmit=e=>{
   e.preventDefault();
+  if(deliveryRequest)return;
   const no=$('noClientDelivery').checked;
   const [client,phone,street,number,bairro]=['name','phone','street','number','bairro'].map(k=>$(k).value.trim());
-  if(!street||!number||!bairro){alert('Preencha rua, número e bairro.');return}
+  if(!deliveryPin&&(!street||!number||!bairro)){alert('Use o GPS ou preencha rua, número e bairro.');return}
   if(!no&&(!client||!phone)){alert('Informe o nome e o telefone do cliente.');return}
   const b=editing?selected:state.boxes.find(x=>String(x.n)===$('boxNumber').value&&x.status==='free');
   if(!b){alert('Caixa indisponível.');return}
-  if(!editing||b.street!==street||String(b.number)!==number||b.bairro!==bairro)delete b.mapPin;
-  Object.assign(b,{street,number,bairro,address:[street,number,bairro,'Sapiranga - RS'].join(', ')});
+  delete b.mapPin;delete b.gpsAccuracy;
+  if(deliveryPin){
+    b.mapPin=deliveryPin.ll.slice();
+    if(deliveryPin.accuracy!==undefined)b.gpsAccuracy=deliveryPin.accuracy
+  }
+  const address=street?[street,number,bairro,'Sapiranga - RS'].filter(Boolean).join(', '):'';
+  Object.assign(b,{street,number,bairro,address});
   if(no)Object.assign(b,{status:'free',client:'',phone:'',deliveryPayment:'',deliveredAt:null});
   else{
     Object.assign(b,{client,phone,deliveryPayment:$('deliveryPayment').value});
@@ -1761,19 +1873,20 @@ function validPin(ll){
 }
 const geoCache=new WeakMap();
 function locate(b){
-  if(validPin(b.mapPin))return {ll:b.mapPin,kind:'manual'};
+  if(validPin(b.mapPin))return {ll:b.mapPin,kind:b.gpsAccuracy===undefined?'manual':'gps'};
   const key=[b.street,b.number,b.bairro,b.address].join('|');
   if(geoCache.get(b)?.key!==key)geoCache.set(b,{key,pos:geoAddress(b)});
   return geoCache.get(b).pos;
 }
 const precision={
  address:'Ponto pelo número do endereço na base do IBGE.',
+ gps:'Ponto marcado pelo GPS.',
  manual:'Ponto ajustado manualmente.',
  street:'Posição aproximada pela rua. Confira o local.',
  district:'Apenas o bairro foi localizado. Ajuste o ponto.',
  unknown:'Sem localização. Marque o local no mapa.'
 };
-const needsReview=b=>!['address','manual'].includes(locate(b).kind);
+const needsReview=b=>!['address','manual','gps'].includes(locate(b).kind);
 const mapNames={free:'Disponível',use:'Locada',late:'Atrasada'};
 const onMap=b=>b.status==='free'?'Último local registrado. ':'';
 const mapStats=()=>state.boxes.filter(needsReview);
@@ -1816,13 +1929,16 @@ function requestDraw(){
   if(!redrawPending&&view==='map')redrawPending=requestAnimationFrame(()=>{redrawPending=0;if(view==='map')drawMap()})
 }
 function drawMap(){
-  const w=mapEl.clientWidth,h=mapEl.clientHeight;
+  drawBaseMap(ctx,mapEl,city.getCenter(),city.getZoom(),false)
+}
+function drawBaseMap(ctx,frame,position,z,preview){
+  const w=frame.clientWidth,h=frame.clientHeight;
   if(!w||!h)return;
   const dpr=Math.min(2,window.devicePixelRatio||1),c=ctx.canvas;
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){
     c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px'
   }
-  const center=city.project(city.getCenter(),18),z=city.getZoom(),s=2**(z-18);
+  const center=city.project(position,18),s=2**(z-18);
   const left=center.x-w/(2*s),top=center.y-h/(2*s),right=left+w/s,bottom=top+h/s;
   const visible=r=>r.maxx>=left&&r.minx<=right&&r.maxy>=top&&r.miny<=bottom;
   const light=document.documentElement.classList.contains('light');
@@ -1846,7 +1962,7 @@ function drawMap(){
   const widths=[0,.8,1.1,1.9,2.3,1.8,3.1];
   for(let k=1;k<=6;k++)line(roads[k],colors[k>=5?9:k>=3?8:7],widths[k]*factor);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const regions=pinEdit?[]:placeButtons(w,h,z,x=>(x-left)*s,y=>(y-top)*s,light);
+  const regions=preview?[[w/2,h/2-15,22,32]]:pinEdit?[]:placeButtons(w,h,z,x=>(x-left)*s,y=>(y-top)*s,light);
   const sx=x=>(x-left)*s,sy=y=>(y-top)*s;
   const occupied=(x,y,a,b)=>regions.some(r=>Math.abs(x-r[0])<(r[2]+a)/2+4&&Math.abs(y-r[1])<(r[3]+b)/2+4);
   function textAt(str,x,y,angle,size,bold,outline,col,width){
@@ -1854,7 +1970,7 @@ function drawMap(){
     const tw=ctx.measureText(str).width;
     if(width&&tw>width)return;
     const a=tw*Math.abs(Math.cos(angle))+size*Math.abs(Math.sin(angle)),b=tw*Math.abs(Math.sin(angle))+size*Math.abs(Math.cos(angle));
-    if(x-a/2<2||x+a/2>w-2||y-b/2<(pinEdit?3:54)||y+b/2>h-19)return;
+    if(x-a/2<2||x+a/2>w-2||y-b/2<(preview||pinEdit?3:54)||y+b/2>h-19)return;
     if(occupied(x,y,a,b)){
       if(bold!==800||angle!==0)return;
       const y2=[-16,16,25,-25].map(i=>y+i).find(v=>v>60&&v<h-28&&!occupied(x,v,a,b));
@@ -1887,7 +2003,8 @@ function drawMap(){
       }
     }
   }
-  const mpp=156543.03392*Math.cos(city.getCenter().lat*Math.PI/180)/(2**z);
+  if(preview)return;
+  const mpp=156543.03392*Math.cos(position.lat*Math.PI/180)/(2**z);
   const scale=[5000,2000,1000,500,200,100,50,20,10,5].find(d=>d<=80*mpp)||5;
   $('scale').textContent=scale>=1000?scale/1000+' km':scale+' m';
   $('scale').style.width=Math.round(scale/mpp)+'px';
@@ -1994,7 +2111,8 @@ $('reviewPins').onclick=()=>{
 };
 function detailActions(b){
   const loc=locate(b);
-  $('mapDetail').innerHTML='<p>'+precision[loc.kind]+'</p><div class="line">'+
+  const note=loc.kind==='gps'&&Number.isFinite(b.gpsAccuracy)?' Precisão de cerca de '+b.gpsAccuracy+' m.':'';
+  $('mapDetail').innerHTML='<p>'+precision[loc.kind]+note+'</p><div class="line">'+
     (loc.ll?'<button id="viewPin" class="secondary">'+icon('map')+'Ver no mapa</button>':'')+
     '<button id="adjustPin" class="secondary">'+icon('pin')+(loc.ll?'Ajustar ponto':'Marcar ponto')+'</button></div>';
   if(loc.ll)$('viewPin').onclick=()=>{
@@ -2028,7 +2146,7 @@ function endPin(commit=false){
     const point=city.getCenter();
     const ll=[+point.lat.toFixed(6),+point.lng.toFixed(6)];
     if(!validPin(ll)){$('pinInstructions').textContent='Escolha uma posição na área de Sapiranga.';return}
-    b.mapPin=ll;persist(state)
+    b.mapPin=ll;delete b.gpsAccuracy;persist(state)
   }
   pinEdit=null;gpsRequest++;setPicking(false);
   if(commit){resetMapFilter();focusBox=b;show('map');city.setView(b.mapPin,17,{animate:false});requestDraw()}
@@ -2037,21 +2155,31 @@ function endPin(commit=false){
 }
 $('cancelPin').onclick=()=>endPin(false);
 $('savePin').onclick=()=>endPin(true);
-$('useGps').onclick=()=>{
+function readGps(){
+  return new Promise(resolve=>{
+    const fail=err=>resolve({error:err?.code===1?'Permita o acesso à localização nas configurações do navegador.':
+      err?.code===3?'O GPS demorou para responder. Tente novamente.':'GPS indisponível. Verifique se a localização do celular está ativada.'});
+    try{
+      if(!window.isSecureContext||!navigator.geolocation){fail();return}
+      navigator.geolocation.getCurrentPosition(({coords})=>{
+        const ll=[coords.latitude,coords.longitude];
+        if(!ll.every(Number.isFinite)){fail();return}
+        if(!validPin(ll)){resolve({error:'Local fora da área do mapa de Sapiranga.'});return}
+        const accuracy=Number.isFinite(coords.accuracy)?Math.max(1,Math.round(coords.accuracy)):null;
+        resolve({ll,accuracy})
+      },fail,{enableHighAccuracy:true,maximumAge:0,timeout:15000})
+    }catch{fail()}
+  })
+}
+$('useGps').onclick=async()=>{
   const token=++gpsRequest;
-  const finish=(msg)=>{if(gpsRequest===token){$('useGps').disabled=false;$('pinInstructions').textContent=msg}};
-  const fail=()=>finish('GPS indisponível. Toque no mapa ou arraste para posicionar a caixa.');
-  if(!navigator.geolocation||!window.isSecureContext){fail();return}
   $('useGps').disabled=true;$('pinInstructions').textContent='Localizando seu celular…';
-  try{
-    navigator.geolocation.getCurrentPosition(({coords})=>{
-      if(token!==gpsRequest||!pinEdit)return;
-      const ll=[coords.latitude,coords.longitude];
-      if(!validPin(ll)){finish('GPS fora da área de Sapiranga. Ajuste manualmente.');return}
-      city.setView(ll,18,{animate:false});
-      finish('GPS com precisão de cerca de '+Math.round(coords.accuracy)+' m. Confira a posição antes de salvar.')
-    },fail,{enableHighAccuracy:true,maximumAge:0,timeout:12000})
-  }catch{fail()}
+  const {ll,accuracy,error}=await readGps();
+  if(token!==gpsRequest||!pinEdit)return;
+  $('useGps').disabled=false;
+  if(error){$('pinInstructions').textContent=error+' Ajuste o ponto manualmente.';return}
+  city.setView(ll,18,{animate:false});
+  $('pinInstructions').textContent=(accuracy?'GPS com precisão de cerca de '+accuracy+' m. ':'')+'Confira a posição antes de salvar.'
 };
 function stopPinEdit(){
   pinEdit=null;gpsRequest++;setPicking(false)

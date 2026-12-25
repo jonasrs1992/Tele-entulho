@@ -1,7 +1,7 @@
 // Only the static files in this GitHub Pages project belong to this app.
 const root = self.registration.scope;
 const prefix = 'tele-entulho:' + root + ':';
-const version = prefix + '1';
+const version = prefix + '2';
 const index = new URL('index.html', root).href;
 const resources = ['manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-adaptavel.png']
   .map(path => new URL(path, root).href);
