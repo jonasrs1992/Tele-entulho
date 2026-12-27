@@ -1210,6 +1210,14 @@ dialog.saving .actions{opacity:.5}
  .jobClient{flex-wrap:wrap}.jobClient a{max-width:100%}
  .osTabs button{font-size:13px}
 }
+
+#signIn .remember{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:44px;color:var(--fg);font-size:14px;line-height:1.42}
+#rememberMe{flex:none;width:21px;height:21px;margin:0;accent-color:var(--gold);cursor:pointer}
+.remember small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:2px}
+#checkingAccess{padding:28px 20px;font-size:15px;color:var(--bright);text-align:center}
+#retrySession{justify-content:center;padding:0;min-height:36px}
+#signIn .remember+#authError[hidden]+#retrySession[hidden]+#loginGo{margin-top:0}
+@media(max-height:720px){#gate{padding-top:60px;padding-bottom:14px}#signIn{gap:12px;padding-block:17px}.cover{height:120px;padding:16px 19px}.cover .bin-art{width:177px}.cover .brand{font-size:19px}}
 </style>
 </head>
 <body class="locked">
@@ -1276,11 +1284,14 @@ dialog.saving .actions{opacity:.5}
  <g fill="#bf5302" stroke="#ffd052" stroke-width="1.5"><circle cx="39" cy="52" r="5.3"/><circle cx="124" cy="67" r="5.3"/></g>
  <g fill="#632705"><circle cx="38" cy="52" r="3.2"/><circle cx="123" cy="67" r="3.2"/></g>
 </g></svg></div>
-  <form id="signIn">
+  <div id="checkingAccess" role="status">Verificando acesso…</div>
+  <form id="signIn" hidden aria-busy="true">
    <h1 id="loginTitle">Acesso da equipe</h1>
    <label>Login<input id="loginName" name="username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Seu login" required></label>
    <label>Senha<span class="passField"><input type="password" name="password" id="loginPass" autocomplete="current-password" maxlength="128" placeholder="Sua senha" required><button type="button" id="showPass" aria-label="Mostrar senha" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></span></label>
+   <label class="remember" for="rememberMe"><input id="rememberMe" type="checkbox" autocomplete="off" aria-describedby="rememberInfo"><span>Manter conectado<small id="rememberInfo">Por 30 dias neste aparelho</small></span></label>
    <p id="authError" role="alert" hidden></p>
+   <button type="button" class="textAction" id="retrySession" hidden>Tentar reconectar</button>
    <button type="submit" class="primary" id="loginGo">Entrar</button>
    <div id="loginStatus" role="status">Conectando…</div>
   </form>
@@ -1698,7 +1709,6 @@ for(const t of ['light','dark'])$(t).onclick=()=>{preference('theme',t);changeTh
 function openModal(id){$(id).querySelector('.dialogError')?.remove();$(id).showModal();$(id).scrollTop=0}
 all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function blank(sym,title,text=''){return '<div class="blank">'+icon(sym)+'<strong>'+title+'</strong>'+text+'</div>'}
-// Only the session reference stays in this tab. No team records are persisted to browser storage.
 const API='https://tele-entulho-equipe-sapiranga.uppergardenia16.chatgpt.site/api/team', SESSION='tele_entulho_session4';
 let access='', inflight=false, reading=false, onlineAt=0, flashTimer=0, seqRequest=0;
 let currentOrder=null, moving=null, historic=false, moveJob=null, legacyHidden=false;
@@ -1750,20 +1760,76 @@ function syncMark(ok){
   if(ok)$('warning').hidden=true;
   else notice('Sem conexão. As informações podem estar desatualizadas. Reconecte antes de salvar.')
 }
+// An optional encrypted login reference lives only on this device. Never store the password or the team data.
+let rememberedId='', leaving=false, restoring=false;
+const sessionBus=typeof BroadcastChannel==='function'?new BroadcastChannel('tele-entulho-logout'):null;
+if(sessionBus)sessionBus.onmessage=({data})=>{
+  if(data&&data===rememberedId&&!leaving)signOut('',false,false)
+};
+function vault(action,record){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('tele-entulho-login',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('access');
+    request.onerror=request.onblocked=()=>reject(new Error('Armazenamento indisponível.'));
+    request.onsuccess=()=>{
+      const db=request.result;
+      try{
+        const tx=db.transaction('access',action==='read'?'readonly':'readwrite');
+        const store=tx.objectStore('access');
+        const op=action==='save'?store.put(record,'current'):store.get('current');
+        if(action==='remove')op.onsuccess=()=>{if(op.result?.id===record)store.delete('current')};
+        tx.oncomplete=()=>{db.close();resolve(op.result)};
+        tx.onabort=()=>{db.close();reject(tx.error)}
+      }catch(e){db.close();reject(e)}
+    }
+  })
+}
+async function remember(data){
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(data.token));
+  const id=crypto.randomUUID();
+  await vault('save',{key,iv,sealed,id,expiry:data.me.expiry});
+  rememberedId=id
+}
+async function forget(id=rememberedId){
+  if(!id)return;
+  if(id===rememberedId)rememberedId='';
+  try{await vault('remove',id)}catch{}
+}
+async function storedLogin(){
+  const r=await vault('read');
+  if(!r)return '';
+  if(!r.id||!Number.isFinite(r.expiry)||r.expiry<=Date.now()){
+    await forget(r.id);authMessage('Seu acesso expirou. Entre novamente.');return ''
+  }
+  try{
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},r.key,r.sealed);
+    rememberedId=r.id;
+    return new TextDecoder().decode(plain)
+  }catch{await forget(r.id);authMessage('Não foi possível recuperar o acesso. Entre novamente.');return ''}
+}
 function setSession(value){
   access=value;
-  try{if(value)sessionStorage.setItem(SESSION,value);else sessionStorage.removeItem(SESSION)}catch{}
+  try{if(value&&!rememberedId)sessionStorage.setItem(SESSION,value);else sessionStorage.removeItem(SESSION)}catch{}
 }
-function signOut(note=''){
+async function signOut(note='',revoke=false,notify=true){
+  if(leaving)return;
+  leaving=true;
+  const token=access,id=rememberedId;
   seqRequest++;setSession('');
   document.body.className='locked';
   for(const d of all('dialog[open]'))d.close();
+  if(id&&notify)sessionBus?.postMessage(id);
   if(note)try{sessionStorage.setItem(SESSION+'note',note)}catch{}
+  const end=revoke&&token?call({action:'logout'},token).catch(()=>{}):null;
+  await forget(id);
+  if(end)await Promise.race([end,new Promise(resolve=>setTimeout(resolve,3000))]);
   location.reload()
 }
 function applyTeam(data,initial=false){
   syncMark(true);
-  if(!data.boxes)return;
+  if(leaving||!data.boxes)return;
   if(!initial&&state.rev>=data.rev)return;
   const {token,...fresh}=data;
   state=fresh;example=!!state.exampleBoxes;
@@ -1841,35 +1907,62 @@ $('showPass').onclick=()=>{
 };
 $('signIn').onsubmit=async e=>{
   e.preventDefault();
-  if($('loginGo').disabled)return;
+  if(restoring||leaving||$('loginGo').disabled)return;
   authMessage('');$('loginGo').disabled=true;$('loginGo').textContent='Entrando…';
+  const keep=$('rememberMe').checked;
   try{
-    const data=await call({action:'login',login:$('loginName').value.trim(),password:$('loginPass').value},'');
-    setSession(data.token);$('signIn').reset();$('loginPass').type='password';
-    applyTeam(data,true)
+    const data=await call({action:'login',login:$('loginName').value.trim(),password:$('loginPass').value,remember:keep},'');
+    $('signIn').reset();$('loginPass').type='password';
+    await forget();
+    let saved=false;
+    if(keep){
+      try{await remember(data);saved=true}catch{}
+    }
+    setSession(data.token);
+    applyTeam(data,true);
+    if(keep&&!saved)toast('Acesso liberado só nesta aba. O navegador não permitiu lembrar o acesso.')
   }catch(e){
     authMessage(e.message);if(e.network)loginStatus('Conexão indisponível','problem')
   }finally{$('loginGo').disabled=false;$('loginGo').textContent='Entrar'}
 };
-$('logout').onclick=async()=>{
-  if(inflight)return;
-  $('logout').disabled=true;
-  try{await call({action:'logout'})}catch{}
-  signOut()
-};
+$('logout').onclick=()=>{if(!inflight)signOut('',true)};
 async function boot(){
+  if(restoring||leaving||loggedIn()||$('loginGo').disabled)return;
+  restoring=true;
   let old='';
-  try{old=sessionStorage.getItem(SESSION);authMessage(sessionStorage.getItem(SESSION+'note')||'');sessionStorage.removeItem(SESSION+'note')}catch{}
-  if(old){
-    $('loginGo').disabled=true;
+  try{
     try{
-      const data=await call({action:'sync',rev:0},old);setSession(old);applyTeam(data,true);return
-    }catch(e){setSession('');authMessage(e.message)}
-    finally{$('loginGo').disabled=false}
+      old=sessionStorage.getItem(SESSION)||'';
+      const note=sessionStorage.getItem(SESSION+'note');
+      if(note)authMessage(note);
+      sessionStorage.removeItem(SESSION+'note')
+    }catch{}
+    if(!old)try{old=await storedLogin()}catch{}
+    if(old){
+      loginStatus('Verificando acesso…');
+      try{
+        const data=await call({action:'sync',rev:0},old);
+        if(leaving)return;
+        setSession(old);applyTeam(data,true);return
+      }catch(e){
+        if(e.status!==401){
+          loginStatus('Conexão indisponível','problem');
+          authMessage('Não foi possível confirmar o acesso. Reconecte e tente novamente.');
+          $('retrySession').hidden=false;
+          return
+        }
+        setSession('');await forget();authMessage(e.message)
+      }
+    }
+    $('retrySession').hidden=true;
+  }finally{
+    restoring=false;$('loginGo').disabled=false;$('signIn').removeAttribute('aria-busy');
+    $('checkingAccess').hidden=true;$('signIn').hidden=false
   }
   try{const r=await call({action:'ready'},'');if(r.ready)loginStatus('Conectado à equipe','online')}
   catch{loginStatus('Não foi possível conectar','problem')}
 }
+$('retrySession').onclick=()=>boot();
 $('syncNow').onclick=()=>synchronize(true);
 setInterval(()=>synchronize(),8000);
 window.addEventListener('online',()=>loggedIn()?synchronize():boot());
