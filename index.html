@@ -1220,6 +1220,10 @@ main.shell>#mapView{max-width:none}
  <p>Toque em uma caixa para conferir a posição. Arraste o mapa ou use o GPS quando estiver junto à caixa.</p>
  <div id="mapQueue"></div>
 </dialog>
+<dialog id="mapChoices" aria-labelledby="choicesTitle">
+ <div class="line head"><h2 id="choicesTitle">Escolha a caixa</h2><button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <div id="nearbyBoxes"></div>
+</dialog>
 
 <section id="financeView" hidden>
  <h1>Financeiro</h1>
@@ -1265,7 +1269,7 @@ main.shell>#mapView{max-width:none}
  </div>
  <div class="panel dataCredits"><h2>Mapa de Sapiranga</h2>
  <p>Os pontos mostram o endereço ou a posição que você marcou. Caixas disponíveis ficam no último local registrado. O mapa não rastreia deslocamentos.</p>
- <p>Os círculos tracejados indicam posições aproximadas. Amplie o mapa para separar pontos próximos. Onde houver uma linha, a ponta indica a posição original.</p>
+ <p>Os círculos tracejados indicam posições aproximadas. Amplie o mapa para separar pontos próximos. Se um número cobrir outro, toque no ponto para escolher a caixa.</p>
  <p>Endereços e bairros do <a target="_blank" rel="noopener noreferrer" href="https://www.ibge.gov.br/">IBGE</a>, CNEFE e Malha de Bairros do Censo 2022. Ruas, áreas verdes e águas © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores do OpenStreetMap</a>. A camada de dados OpenStreetMap está incorporada em mapData (geometrias simplificadas, pares de longitude e latitude em unidades de 0,00001° a partir de −51°, −29,64°), sob <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>.</p></div>
 </section>
 </main>
@@ -1962,8 +1966,8 @@ function drawBaseMap(ctx,frame,position,z,preview){
   const widths=[0,.8,1.1,1.9,2.3,1.8,3.1];
   for(let k=1;k<=6;k++)line(roads[k],colors[k>=5?9:k>=3?8:7],widths[k]*factor);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const regions=preview?[[w/2,h/2-15,22,32]]:pinEdit?[]:placeButtons(w,h,z,x=>(x-left)*s,y=>(y-top)*s,light);
   const sx=x=>(x-left)*s,sy=y=>(y-top)*s;
+  const regions=preview?[[w/2,h/2-15,22,32]]:pinEdit?[]:placeButtons(w,h,sx,sy);
   const occupied=(x,y,a,b)=>regions.some(r=>Math.abs(x-r[0])<(r[2]+a)/2+4&&Math.abs(y-r[1])<(r[3]+b)/2+4);
   function textAt(str,x,y,angle,size,bold,outline,col,width){
     ctx.font=bold+' '+size+'px Jakarta, sans-serif';
@@ -2011,33 +2015,39 @@ function drawBaseMap(ctx,frame,position,z,preview){
   $('moreZoom').disabled=z>=19;$('lessZoom').disabled=z<=11;
 
 }
-// Keep each box selectable even when several are at the same job site.
-function placeButtons(w,h,z,sx,sy,light){
-  const numVisible=shown.filter(({pos})=>sx(pos.x)>=0&&sx(pos.x)<w&&sy(pos.y)>=0&&sy(pos.y)<h).length;
-  const d=numVisible>15?Math.min(28,Math.max(20,Math.round(w*.067)),Math.max(18,Math.floor(Math.sqrt((w-39)*(h-90)/(numVisible*2.65))))):31;
+// Use the same projection as the streets. Clip at the frame instead of moving a pin.
+function placeButtons(w,h,sx,sy){
+  const d=Math.round(Math.max(18,Math.min(28,w*.067,h*.055)));
   const pane=$('pinLayer');
   pane.style.setProperty('--dot',d+'px');pane.style.setProperty('--numsize',(d<25?10:d<29?11:12)+'px');
-  const occupied=[];
+  const regions=[];
   for(const {btn,pos} of shown){
-    const x=sx(pos.x),y=sy(pos.y),pad=d/2+1;
-    btn.hidden=x<0||x>w||y<0||y>h;
+    const x=sx(pos.x),y=sy(pos.y);
+    btn.hidden=x < -d/2||x > w+d/2||y < -d/2||y > h+d/2;
     if(btn.hidden)continue;
-    let dx=x,dy=y;
-    for(let i=0;i<1100;i++){
-      if(i){
-        const t=i*2.39996,r=d*.55*Math.sqrt(i);
-        dx=x+r*Math.cos(t);dy=y+r*Math.sin(t)
-      }
-      if(dx<pad||dx>w-pad||dy<64+pad||dy>h-19-pad||(dx>w-52-pad&&dy>h-107-pad)||(dx<92&&dy>h-55))continue;
-      if(!occupied.some(pt=>(pt[0]-dx)**2+(pt[1]-dy)**2<(d+2)**2))break
-    }
-    if(Math.hypot(dx-x,dy-y)>2){
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(dx,dy);ctx.strokeStyle=light?'#263647a8':'#c3d4e3a0';ctx.lineWidth=1;ctx.stroke();
-      ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fillStyle=light?'#263647':'#d2dae4';ctx.fill()
-    }
-    occupied.push([dx,dy]);btn.style.left=Math.round(dx)+'px';btn.style.top=Math.round(dy)+'px'
+    btn.style.left=x+'px';btn.style.top=y+'px';
+    regions.push([x,y,d,d])
   }
-  return occupied.map(([x,y])=>[x,y,d,d]);
+  return regions
+}
+function openMapPin(pin){
+  // Keep coincident boxes accessible without spreading markers apart.
+  const radius=pin.btn.offsetWidth/2;
+  const scale=2**(city.getZoom()-18);
+  const nearby=shown.filter(other=>!other.btn.hidden&&other.pos.distanceTo(pin.pos)*scale<radius);
+  if(nearby.length<2){openDetails(pin.b);return}
+  const list=$('nearbyBoxes');
+  list.replaceChildren();
+  for(const {b} of nearby){
+    const row=document.createElement('button'),status=statusFor(b);
+    row.className='toReview';row.dataset.s=status;
+    const info=[b.client,b.bairro].filter(Boolean).join(' · ');
+    row.innerHTML='<i></i><span>Caixa '+esc(num(b.n))+' · '+mapNames[status]+
+      (info?'<small>'+esc(info)+'</small>':'')+'</span>'+icon('chevron');
+    row.onclick=()=>{$('mapChoices').close();openDetails(b)};
+    list.append(row)
+  }
+  openModal('mapChoices')
 }
 function resetMapFilter(){
   geoStatus='all';$('mapSearch').value='';focusBox=null
@@ -2070,8 +2080,9 @@ function renderMap(fit=false){
     if(num(b.n).length>2)btn.style.fontSize=num(b.n).length>3?'8px':'10px';
     btn.title='Caixa '+num(b.n)+' · '+mapNames[status]+' · '+(b.bairro||'Sapiranga');
     btn.setAttribute('aria-label',btn.title+(needsReview(b)?', posição aproximada':''));
-    btn.onclick=()=>openDetails(b);
-    $('pinLayer').append(btn);shown.push({b,ll,btn,pos:city.project(ll,18)})
+    const pin={b,ll,btn,pos:city.project(ll,18)};
+    btn.onclick=()=>openMapPin(pin);
+    $('pinLayer').append(btn);shown.push(pin)
   }
   const missing=group.length-shown.length,est=shown.filter(x=>needsReview(x.b)).length;
   const notes=[];
