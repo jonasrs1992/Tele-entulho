@@ -1279,9 +1279,133 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
 #tripDetails{padding-bottom:6px}
 @media(max-width:360px){#pathLegend{gap:9px;font-size:11px}.tripTab b{font-size:13px}.tripTab{padding:8px}#gpsOff{font-size:12px}#gpsJump b{font-size:13px}#gpsJump small{font-size:11px}.rideBtns button,#routeOps button{font-size:13px}}
 </style>
+<style>
+#homeView{max-width:960px;margin:auto}
+:root{--glow:#ffb523;--board:#192230;--slate:#a8b8ca}
+.pageTop h1,.blockHead h2{margin:0}
+#today,.kicker,.miniLabel{font-size:13px;font-weight:650;color:var(--muted)}
+#today{display:block;margin-bottom:3px}
+.chipBtn,.shortcuts button,.quick,.smallActions button,.cardTools button,.driverTools a,.driverTools button,.plainSync,.proofStart,.starBtn{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:42px;padding:8px 11px;color:var(--bright);background:var(--surface);border:1px solid var(--line);border-radius:13px;font-size:14px;font-weight:700}
+.chipBtn b,.numBadge{background:var(--raised);padding:2px 6px;border-radius:8px}
+.chipBtn b.hot{background:var(--gold);color:#231b0c}
+.dispatch{margin:17px 0 12px;background:radial-gradient(ellipse at 95% -20%,#3e5168,transparent 76%),linear-gradient(130deg,#192330,#111820);border:1px solid #354352;color:white;border-radius:22px;overflow:hidden;box-shadow:0 7px 16px #090f180e}
+.dispatch>.line{padding:17px 18px 14px}
+.dispatch .primary{width:auto;padding-inline:16px}
+.dispatch .kicker{color:#c5d1e0;font-size:14px}
+#allJobs{display:flex;gap:10px;align-items:center;color:#d3dce7;font-size:14px}
+#allJobs b{font-size:38px;color:white;line-height:1.23;letter-spacing:-1px}
+.metricRow,.shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dispatch .metricRow{background:#ffffff12;gap:1px;border-top:1px solid #ffffff15}
+.metricRow button{display:grid;gap:4px;place-items:center;border-radius:15px;background:var(--surface);border:1px solid var(--line);padding:10px 3px;font-size:14px}
+.metricRow button b{font-size:24px;line-height:1.15;letter-spacing:-.04em}
+.dispatch .metricRow button{background:#202c3a;border:0;border-radius:0;color:#cfdae8;font-weight:550}
+.dispatch .metricRow b{color:white}
+.stock button b{color:var(--tone)}
+.shortcuts button{flex-direction:column;gap:5px;padding:12px 3px;min-height:74px;border-radius:15px}
+.shortcuts button .icon{color:var(--sky);width:23px;height:23px}
+.blockHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 10px}
+.blockHead h2{font-size:18px}
+.blockHead .textAction{font-size:14px;min-height:32px;padding:2px}
+.stack,.panelDay,.clientTile,.serviceTile,.decision,.journal,.smartCard,.driverNext{border:1px solid var(--line);border-radius:17px;background:var(--surface);overflow:hidden}
+.feed,.cashRow,.spot{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:13px;border-bottom:1px solid var(--line);font-size:14px;min-height:52px}
+.feed:last-child,.cashRow:last-child,.spot:last-child{border:0}
+.feed>span,.spot>span,.clientTile .line>div{min-width:0;flex:1}
+.feed b,.feed small,.spot b,.spot small,.serviceTile small,.clientTile small,.journal small{display:block;overflow-wrap:anywhere}
+.feed small,.spot small,.serviceTile small,.clientTile small,.journal small{font-size:13px;color:var(--muted);font-weight:550;margin-top:4px}
+.feed .icon,.miniLabel .icon{color:var(--sky);width:19px}
+.feed.warn .icon,.warn{color:var(--action)}
+.feed.danger .icon,.bad{color:var(--red)}
+.good{color:var(--green)}
+.cashRow{justify-content:space-between;padding:12px 16px;flex-wrap:wrap}
+.cashRow b{font-size:16px}
+.cashRow:last-child{background:var(--inset);font-size:16px}
+.cashRow:last-child b{font-size:19px}
+.plainSync{border:none;color:var(--muted);background:none;margin:12px 0}
+.stack p,.panelDay p{padding:14px;margin:0;font-size:14px}
+#panelInner p,#directory p,#receipt p,#pendingJobs p{font-size:14px;line-height:1.45;color:var(--bright)}
+#clientFilters{margin:10px 0;grid-template-columns:1.4fr 1fr}
+.clientTile,.serviceTile,.journal,.decision{margin-top:12px;background:var(--inset);padding:14px;overflow-wrap:anywhere}
+.clientTile b,.serviceTile b{font-size:16px}
+.spot{text-align:left;padding:11px 0}
+.starBtn{color:var(--muted);background:none;padding:8px;flex:none}
+.starBtn[aria-pressed=true]{color:var(--action)}
+.starBtn[aria-pressed=true] .icon{fill:currentColor}
+.smallActions,.cardTools,.driverTools,.quickBar{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0}
+.smallActions button,.cardTools button,.driverTools>*{flex:auto;min-height:42px}
+.quickBar button{flex:1;min-width:100px}
+.smallActions button,.driverTools a,.driverTools button,.cardTools button{font-size:14px;border-radius:12px;padding:7px 10px;min-height:43px}
+.cardTools button,.driverTools button,.driverTools a,.proofStart{color:var(--sky);background:var(--raised)}
+.cardTools .icon,.driverTools .icon,.smallActions .icon,.quick .icon{width:18px;height:18px}
+#matchPlaces .feed,.matchRow{background:var(--inset)}
+#matchPlaces{max-height:200px;overflow:auto;border-radius:12px}
+#saveFav{flex:none}
+#matchPlaces:empty,#localAlert:empty,#suggestPlan:empty,#pickAdvice:empty,.cardTools:empty{display:none}
+#localAlert,.localWarn{font-size:14px;line-height:1.5;color:var(--action);background:color-mix(in srgb,var(--gold) 9%,transparent);border:1px solid color-mix(in srgb,var(--gold) 28%,transparent);border-radius:12px;padding:12px}
+#suggestPlan,.smartCard{font-size:14px;border-radius:14px;background:var(--inset);padding:13px}
+#suggestPlan strong{color:var(--sky)}
+#suggestPlan div,.smartCard div{margin:7px 0}
+#suggestPlan small,.smartCard small{font-size:13px;color:var(--muted);display:block}
+#msgWindow label,#swapFields label{margin-bottom:14px;font-size:14px}
+#msgText{font-size:16px}
+#msgWindow .line .primary{color:#132214;background:#63df9e}
+.proofSection{width:100%;padding:13px;border:1px dashed var(--line);border-radius:14px;margin:12px 0 0;grid-column:1/-1}
+.proofSection small{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+.proofSection img,#proofBody img{width:100%;max-height:48dvh;object-fit:contain;background:var(--inset);border-radius:12px;margin:9px 0}
+.proofStart{width:100%}
+#swapFields{background:var(--inset);padding:15px;border-radius:14px;margin:12px 0}
+#swapFields label{margin:0}
+#swapFields p{margin:9px 0 0;font-size:14px}
+#waitStrip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:var(--raised);border-radius:14px;margin:7px auto 16px;color:var(--action);text-align:left;font-size:14px;width:100%}
+body.locked #waitStrip,body.admin #waitStrip,body.admin .driverOnly{display:none!important}
+#queueTools{display:flex;gap:10px;margin:6px 0 10px}
+#queueTools button{flex:1}
+.driver .job.focused{border-color:var(--gold);padding-top:0;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 6%,var(--surface)),var(--surface) 65%)}
+.driverHeadline{display:flex;align-items:center;justify-content:space-between;margin:0 -16px 14px;padding:10px 16px;background:var(--gold);color:#211b0d;font-weight:800;font-size:15px}
+.driver .focused .jobLabel b{font-size:19px}
+.driver .focused .workLinks .primary{min-height:54px;font-size:16px}
+.driver .focused .jobClient>span{font-size:20px}
+.driver .focused .jobClient>a{display:none}
+.driver .focused .waze{padding:13px}
+.driver .focused .waze small{font-size:14px}
+.driver .focused .waze b{font-size:16px}
+.driver .job .driverTools{display:grid;grid-template-columns:1fr 1fr}
+.driver .job .workLinks{align-items:stretch}
+.driver .job .workLinks .secondary{padding-inline:11px}
+.driver .job .workLinks .primary{padding:10px 6px}
+.driver .job .workLinks .icon{flex:none}
+.fitTags{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.fitTags span{border-radius:12px;font-size:14px;color:var(--bright);background:var(--raised);padding:9px 10px}
+.fitTags b{display:block;font-size:17px;color:var(--fg)}
+#planOverlay{pointer-events:none;position:absolute;inset:0;z-index:3;overflow:hidden}
+.planPin{position:absolute;transform:translate(-50%,-100%);padding:7px 8px;border-radius:10px;border:2px solid white;color:white;background:#1c5dab;font-size:13px;font-weight:800;box-shadow:0 3px 8px #10131e55;pointer-events:auto;white-space:nowrap}
+.planPin.pickup{background:#a04371}.planPin.swap{background:#6b4ec1}
+#mapView.picking #planOverlay,#mapView.picking #mapPlanner{display:none!important}
+#mapPlanner{margin-bottom:10px;display:flex;gap:9px;align-items:center}
+#mapPlanner button{min-height:40px;font-size:14px}
+#mapPlanner .secondary{flex:1}
+#mapPlanner .quick[aria-pressed=true]{color:var(--action);border-color:var(--action)}
+#mapView:has(#mapPlanner:not([hidden])):not(.picking) #mapFrame{max-height:max(308px,calc(100dvh - 410px))}
+#panelInner .feed{padding:13px 4px}
+#panelInner select{margin:6px 0}
+@media(min-width:780px){.dashColumns{display:grid;grid-template-columns:1.05fr 1fr;gap:32px}.dashColumns>div+div>.blockHead:first-child{margin-top:17px}.metricRow button{min-height:84px}}
+@media(max-width:370px){.metricRow button,.shortcuts button{font-size:13px;letter-spacing:-.03em}.metricRow,.shortcuts{gap:5px}.chipBtn{padding:8px}.quick{font-size:13px;padding-inline:8px}.driver .job .workLinks .primary{font-size:14px}.cardTools button{padding:6px;font-size:13px}.driver .job .workLinks .secondary{font-size:13px;padding:8px}.pageTop h1{font-size:22px}.dispatch>.line{padding:14px}.driver .job .workLinks .icon{display:none}}
+
+#today::first-letter{text-transform:uppercase}
+#dieselForm label:first-child{grid-column:1/-1}
+#pendingList .textAction{display:flex;align-items:center;gap:7px;margin:8px 0 0;min-height:38px}
+#pendingList .textAction .icon{height:18px;width:18px}
+#localTasks>.primary{margin-top:14px}
+#orderModal label,#collectModal label,#deliveryModal label{font-size:14px}
+#orderModal select,#routeOrigin,#replacement,#expenseKind,#msgType{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--bright) 50%),linear-gradient(135deg,var(--bright) 50%,transparent 50%);background-size:6px 6px,6px 6px;background-position:calc(100% - 19px) 51%,calc(100% - 13px) 51%;background-repeat:no-repeat;padding-right:32px}
+.planPin{transform:translate(-50%,calc(-100% - 14px));border-radius:12px}
+#deliverySuggestions:empty,#deliveryDebt:empty{display:none}
+#deliverySuggestions{max-height:195px;overflow:auto;background:var(--inset);border-radius:12px}
+#deliveryDebt{font-weight:700;font-size:14px;color:var(--action)}
+#ordersView .jobFoot{font-size:14px}
+</style>
 </head>
 <body class="locked">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-5 9 5 15 0v10c-6 5-10-5-15 0"/></symbol><symbol id="i-jobs" viewBox="0 0 24 24"><rect x="5" y="4.5" width="15" height="17" rx="2.5"/><path d="M9 5V3.5A1.5 1.5 0 0 1 10.5 2h4A1.5 1.5 0 0 1 16 3.5V5M9 11h7M9 15.5h5"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><path d="M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a4 4 0 0 1 0 7M18 14a5 5 0 0 1 3 5v2"/></symbol><symbol id="i-path" viewBox="0 0 24 24"><path d="M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 5h9a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h9m6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol><symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.2 7 1-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-1z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M3 21l1.4-4.7a9.4 9.4 0 1 1 3.3 3.3L3 21ZM8 10h8M8 14h5"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-5 9 5 15 0v10c-6 5-10-5-15 0"/></symbol><symbol id="i-jobs" viewBox="0 0 24 24"><rect x="5" y="4.5" width="15" height="17" rx="2.5"/><path d="M9 5V3.5A1.5 1.5 0 0 1 10.5 2h4A1.5 1.5 0 0 1 16 3.5V5M9 11h7M9 15.5h5"/></symbol>
 <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 3l-2-3m0 6v-6h6"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-grip" viewBox="0 0 24 24"><path stroke-width="3.5" d="M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1"/></symbol>
@@ -1367,6 +1491,30 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
 </div>
 <div id="warning" role="status" hidden></div>
 <main class="shell">
+<button id="waitStrip" hidden></button>
+<section id="homeView" class="adminOnly" hidden>
+ <div class="line pageTop"><div><span id="today"></span><h1>Painel do dia</h1></div><button id="alertsBtn" class="chipBtn" aria-label="Central de alertas"><svg class="icon"><use href="#i-bell"/></svg>Alertas <b id="alertsN">0</b></button></div>
+ <div class="dashColumns">
+  <div>
+   <section class="dispatch">
+    <div class="line"><div><div class="kicker">Ordens em aberto</div><button id="allJobs"></button></div><button id="homeAdd" class="primary"><svg class="icon"><use href="#i-plus"/></svg>Nova OS</button></div>
+    <div class="metricRow" id="workStats"></div>
+   </section>
+   <div class="shortcuts" id="homeTools"></div>
+   <div class="blockHead"><h2>Caixas</h2><button id="homeBoxes" class="textAction"></button></div>
+   <div class="metricRow stock" id="stockStats"></div>
+   <div class="blockHead"><h2>Na rua</h2><button id="streetMap" class="textAction">Abrir mapa</button></div>
+   <div id="activeJobs" class="stack"></div>
+  </div>
+  <div>
+   <div class="blockHead"><h2>Movimento de hoje</h2><button class="textAction" id="goMoney">Financeiro</button></div>
+   <div class="panelDay" id="finDay"></div>
+   <div class="blockHead"><h2>Precisa de atenção</h2><button id="seeAlerts" class="textAction">Ver tudo</button></div>
+   <div id="todayAlerts" class="stack"></div>
+   <button id="homeSync" class="plainSync"></button>
+  </div>
+ </div>
+</section>
 <section id="ordersView" hidden>
  <div class="orderTitle line"><h1>Ordens de serviço</h1><button id="addOrder" class="primary adminOnly"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Nova OS</button></div>
  <div class="line syncLine"><span id="loginRole"></span><button id="syncNow" aria-label="Atualizar lista"><svg class="icon" aria-hidden="true"><use href="#i-sync"/></svg><span id="syncTime" role="status">Atualizando</span></button></div>
@@ -1375,6 +1523,10 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
   <p id="legacyCopy"></p>
   <div class="line"><button id="legacyLater" class="secondary">Agora não</button><button id="legacyImport" class="primary">Importar</button></div>
  </section>
+ <div id="queueTools" class="adminOnly">
+ <button class="quick" id="openPeople"><svg class="icon"><use href="#i-people"/></svg>Clientes</button>
+ <button class="quick" id="planQueue"><svg class="icon"><use href="#i-path"/></svg>Sugerir rota</button>
+ </div>
  <div class="osTabs"><button id="showQueue" aria-pressed="true">Na fila <b id="todoCount"></b></button><button id="showClosed" aria-pressed="false">Encerradas <b id="doneCount"></b></button></div>
  <div class="queueTip" hidden id="dragTip"><svg class="icon" aria-hidden="true"><use href="#i-grip"/></svg>Arraste pela alça ou toque nela para escolher a posição.</div>
  <div id="orderList"></div>
@@ -1463,6 +1615,7 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
    <button data-s="late"><i></i>Atrasadas <b></b></button>
   </div>
  </div>
+ <div class="adminOnly" id="mapPlanner" hidden><button class="quick" id="planToggle">Ver ordens</button><button id="mapSuggest" class="secondary">Sugerir rota</button></div>
  <div id="tripStrip" hidden aria-label="Serviços em andamento"></div>
  <div id="editingPin" hidden>
   <div class="line"><h2 id="editPinTitle"></h2><button id="cancelPin" class="x" aria-label="Cancelar ajuste"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -1471,6 +1624,7 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
  <div id="mapFrame">
   <div id="cityMap" aria-label="Mapa interativo de Sapiranga, RS"></div>
   <div id="pinLayer" aria-label="Caixas marcadas"></div>
+  <div id="planOverlay"></div>
   <div id="rideLayer" aria-label="Motoristas no mapa"></div>
   <div id="mapFind"><label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="mapSearch" type="search" placeholder="Caixa, cliente ou rua" aria-label="Buscar no mapa"></label><button aria-label="Mostrar caixas e percursos" id="showAllMap"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button></div>
   <div id="noResults" hidden>Nenhuma caixa encontrada.</div>
@@ -1509,18 +1663,19 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
 
 <section id="financeView" class="adminOnly" hidden>
  <h1>Financeiro</h1>
- <div class="net overview"><div><span>Saldo após diesel</span><strong id="financeNet"></strong></div><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><div class="line"><span>Total recebido</span><b id="financeReceived"></b></div></div>
+ <div class="net overview"><div><span>Saldo após gastos</span><strong id="financeNet"></strong></div><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><div class="line"><span>Total recebido</span><b id="financeReceived"></b></div></div>
  <div class="figures">
   <div><svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg>Dinheiro<strong id="financeCash"></strong></div>
   <div><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Cartão<strong id="financeCard"></strong></div>
   <button id="openPending" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-use"/></svg>Pendentes<strong id="financePending"></strong><span>Ver pendentes <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></button>
-  <button id="openDiesel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-fuel"/></svg>Diesel<strong id="financeDiesel"></strong><span>Lançar gasto <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></button>
+  <button id="openDiesel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-fuel"/></svg>Gastos<strong id="financeDiesel"></strong><span>Lançar gasto <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></button>
  </div>
  <button id="navReports" class="secondary" data-view="reports"><svg class="icon" aria-hidden="true"><use href="#i-report"/></svg>Relatórios e histórico</button>
 <section id="pendingDetails" class="panel" hidden><div class="line"><h2>Pagamentos pendentes</h2><button class="x" id="closePending" aria-label="Fechar pendentes"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="pendingList"></div></section>
  <section id="dieselDetails" class="panel" hidden>
-  <div class="line"><h2>Gastos com diesel</h2><button class="x" id="closeDiesel" aria-label="Fechar diesel"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="line"><h2>Gastos</h2><button class="x" id="closeDiesel" aria-label="Fechar gastos"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <form id="dieselForm">
+   <label>Categoria<select id="expenseKind"><option>Diesel</option><option>Manutenção</option><option>Descarte</option><option>Pedágio</option><option>Outros</option></select></label>
    <label>Valor (R$)<input id="dieselValue" inputmode="decimal" placeholder="0,00" required></label>
    <label>Observação<input id="dieselNote" placeholder="Opcional" maxlength="160"></label>
    <button class="primary" id="saveDiesel"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Adicionar gasto</button>
@@ -1575,10 +1730,11 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
 
 <nav class="bottom-nav" aria-label="Menu principal">
  <div class="shell">
+  <button class="adminOnly" id="navHome" data-view="home"><svg class="icon"><use href="#i-home"/></svg>Início</button>
   <button id="navOrders" data-view="orders"><svg class="icon" aria-hidden="true"><use href="#i-jobs"/></svg>Ordens<b id="queueCount" hidden></b></button>
 <button id="navBoxes" data-view="boxes" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Caixas</button>
   
-  <button id="navDelivery" aria-label="Nova entrega"><span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span>Entrega</button>
+  <button class="driverOnly" id="navDelivery" aria-label="Nova entrega"><span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span>Entrega</button>
   <button id="navMap" data-view="map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Mapa</button>
   <button class="adminOnly" id="navFinance" data-view="finance"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Financeiro</button>
   
@@ -1586,6 +1742,32 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
  </div>
 </nav>
 
+<dialog id="panel7" aria-labelledby="panelName">
+ <div class="line head"><h2 id="panelName"></h2><button class="x" data-close aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+ <div id="panelInner"></div>
+</dialog>
+<dialog id="directory" aria-labelledby="directoryName">
+ <div class="line head"><h2 id="directoryName">Clientes e obras</h2><button class="x" data-close aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+ <label>Buscar cliente ou endereço<input type="text" id="clientQuery" placeholder="Nome, telefone, rua ou bairro"></label>
+ <div id="clientFilters" class="osTabs"><button id="frequent">Mais frequentes</button><button id="favorites">Favoritos</button></div>
+ <button id="newPlace" class="secondary">Cadastrar cliente ou obra</button>
+ <div id="people"></div>
+</dialog>
+<dialog id="receipt" aria-labelledby="proofTitle">
+ <div class="line head"><h2 id="proofTitle">Comprovante</h2><button class="x" data-close aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+ <div id="proofBody"></div>
+</dialog>
+<dialog id="msgWindow" aria-labelledby="msgTitle">
+ <div class="line head"><h2 id="msgTitle">Mensagem para o cliente</h2><button class="x" data-close aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+ <label>Assunto<select id="msgType"></select></label>
+ <label>WhatsApp com DDD<input id="msgPhone" type="tel" maxlength="30"></label>
+ <label>Confira antes de enviar<textarea id="msgText" rows="9"></textarea></label>
+ <div class="line"><button class="secondary" id="copyText">Copiar</button><a class="primary" id="sendText" target="_blank" rel="noreferrer noopener">Abrir WhatsApp</a></div>
+</dialog>
+<dialog id="pendingJobs" aria-labelledby="pendingHeading">
+ <div class="line head"><h2 id="pendingHeading">Envios do aparelho</h2><button class="x" data-close aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+ <div id="localTasks"></div>
+</dialog>
 <dialog id="shareDialog" aria-labelledby="shareTitle">
  <div class="line head"><h2 id="shareTitle">Compartilhar percurso?</h2><button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
  <div class="tripIntro"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><div><b id="shareJob"></b><small id="shareWhere"></small></div></div>
@@ -1600,12 +1782,18 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
  <div class="line head"><h2 id="orderHeading">Nova ordem de serviço</h2><button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
  <form id="orderForm">
   <div class="formgrid">
-   <label class="wide">Serviço<select id="oType"><option value="delivery">Entrega</option><option value="pickup">Recolhimento</option></select></label>
+   <label class="wide" id="orderTypeRow">Serviço<select id="oType"><option value="delivery">Entrega</option><option value="pickup">Retirada</option><option value="swap">Troca de caixas</option></select></label>
    <label class="wide" id="oPickRow" hidden>Caixa para recolher<select id="oPick"></select></label>
    <label class="wide dest">Cliente<input id="oName" maxlength="100" placeholder="Nome do cliente" autocomplete="off" required></label>
    <label class="wide dest">Telefone<input id="oPhone" type="tel" maxlength="30" placeholder="(51) 00000-0000" autocomplete="off" required></label>
+   <div class="wide" id="matchPlaces"></div>
+   <div class="wide" id="localAlert"></div>
+   <div class="wide" id="hasPin" hidden>Usando ponto salvo <button type="button" id="removeOrderPin" class="textAction">Remover ponto</button></div>
    <div class="wide streetline dest"><label>Rua ou avenida<input id="oStreet" maxlength="140" placeholder="Nome da rua" required></label><label>Número<input id="oNumber" maxlength="20" placeholder="Nº" required></label></div>
    <label class="wide dest">Bairro em Sapiranga<select id="oBairro" required></select></label>
+   <label class="check wide dest"><input id="saveFav" type="checkbox">Marcar esta obra como favorita</label>
+   <label class="wide">Instruções do local<textarea id="oInstructions" rows="2" maxlength="300" placeholder="Ex. Entrar pela portaria lateral"></textarea></label>
+   <div id="suggestPlan" class="wide"></div>
    <label class="wide">Observações para o motorista<textarea id="oNote" rows="2" placeholder="Referência, horário ou instruções" maxlength="400"></textarea></label>
   </div>
   <div class="actions"><button class="primary" id="submitOrder">Adicionar à fila</button></div>
@@ -1660,6 +1848,7 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
    <label class="wide check" id="noClientRow"><input id="noClientDelivery" type="checkbox">Entrega sem cliente</label>
    <label class="wide clientfield">Cliente<input id="name" maxlength="100" placeholder="Nome do cliente" autocomplete="off" required></label>
    <label class="wide clientfield">Telefone<input id="phone" type="tel" maxlength="30" placeholder="(51) 00000-0000" autocomplete="off" required></label>
+   <div class="wide" id="deliverySuggestions"></div><div class="wide" id="deliveryDebt"></div>
    <div id="deliveryLocation" class="wide">
     <div class="line">
      <div role="status" aria-atomic="true"><b id="deliveryGpsTitle">Local da entrega</b><p id="deliveryGpsStatus">Use o GPS no local ou preencha o endereço.</p></div>
@@ -1681,6 +1870,7 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
    </div>
    <label class="wide"><span id="deliveryBairroLabel">Bairro em Sapiranga</span><select id="bairro" required><option value="">Selecione o bairro</option><option value="Amaral Ribeiro">Amaral Ribeiro</option><option value="Centenário">Centenário</option><option value="Centro">Centro</option><option value="Fazenda Leão">Fazenda Leão</option><option value="Ferrabraz">Ferrabraz</option><option value="Floresta">Floresta</option><option value="Horizonte">Horizonte</option><option value="Industrial">Industrial</option><option value="Itapema">Itapema</option><option value="Oeste">Oeste</option><option value="Quatro Colônias">Quatro Colônias</option><option value="Santa Fé">Santa Fé</option><option value="São Jacó">São Jacó</option><option value="Sete de Setembro">Sete de Setembro</option><option value="São Luiz">São Luiz</option><option value="Vila Irma">Vila Irma</option><option value="Vila Nova">Vila Nova</option><option value="Voo Livre">Voo Livre</option></select></label>
   </div>
+  <div id="deliveryCamera" class="proofSection"></div>
   <div class="actions"><button class="primary" id="saveDelivery">Salvar entrega</button></div>
  </form>
 </dialog>
@@ -1691,7 +1881,7 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
 </dialog>
 <dialog id="detailModal" aria-labelledby="detailTitle">
  <div class="line head"><h2 id="detailTitle"></h2><button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
- <div id="detailBody"></div><div id="mapDetail"></div>
+ <div id="detailBody"></div><div id="mapDetail"></div><div class="cardTools" id="extraBox"></div>
  <div class="actions">
   <button class="secondary" id="editDelivery"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Editar</button>
   <button class="primary" id="collect"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg>Recolher</button>
@@ -1701,6 +1891,8 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
 <dialog id="collectModal" aria-labelledby="collectTitle">
  <div class="line head"><h2 id="collectTitle">Recolher caixa</h2><button class="x" data-close aria-label="Cancelar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
  <div id="collectInfo"></div>
+ <div id="swapFields" hidden><label>Caixa livre que vai ficar na obra<select id="replacement"></select></label><p id="swapNote"></p></div>
+ <div id="pickupCamera" class="proofSection"></div>
  <h3>Forma de pagamento</h3>
  <div class="methods">
   <button data-pay="cash"><svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg>Dinheiro</button>
@@ -1845,8 +2037,9 @@ function syncMark(ok){
   if(ok)onlineAt=Date.now();
   $('syncTime').textContent=ok?'Atualizado às '+timeString(onlineAt):'Sem conexão';
   $('syncNow').classList.toggle('offline',!ok);
+  if(view==='home')$('homeSync').innerHTML=icon('sync')+esc($('syncTime').textContent);
   if(ok)$('warning').hidden=true;
-  else notice('Sem conexão. As informações podem estar desatualizadas. Reconecte antes de salvar.')
+  else notice(admin()?'Sem conexão. Reconecte antes de salvar.':'Sem conexão. Entregas, retiradas e trocas serão guardadas neste aparelho.')
 }
 // An optional encrypted login reference lives only on this device. Never store the password or the team data.
 let rememberedId='', leaving=false, restoring=false;
@@ -1903,7 +2096,7 @@ function setSession(value){
 }
 async function signOut(note='',revoke=false,notify=true){
   if(leaving)return;
-  leaving=true;stopGps(false);tracks.clear();
+  leaving=true;stopGps(false);localDB('delete','snapshot').catch(()=>{});tracks.clear();
   const token=access,id=rememberedId;
   seqRequest++;setSession('');
   document.body.className='locked';
@@ -1928,8 +2121,8 @@ function applyTeam(data,initial=false){
   $('loginRole').textContent=state.me.name+' · '+adminName();
   $('queueCount').textContent=state.orders.length;$('queueCount').hidden=!state.orders.length;
   $('dataInfo').textContent=state.boxes.length+' caixas compartilhadas com a equipe.'+(example?' Inclui a base de exemplo importada.':'');
-  refreshBairros();
-  if(initial)show('orders');
+  refreshBairros();cacheDriver();
+  if(initial){show(admin()?'home':'orders');loadTasks()}
   else {if(focusBox)focusBox=state.boxes.find(b=>b.n===focusBox.n);render()}
 }
 function idleToSync(){
@@ -1953,12 +2146,20 @@ async function synchronize(forced=false){
 }
 async function write(action,fields={},done){
   if(inflight||!access||!loggedIn())return;
+  const saveService=service7(action,fields);
+  if(saveService){
+    if(!admin()&&(sending7||restoringJobs))return displayError('Aguarde a sincronização e confirme novamente.');
+    if(converting)return displayError('Aguarde a preparação da foto e do GPS.');
+    if(!admin()&&(reserved7(fields.n)||fields.replacement&&reserved7(fields.replacement)))return displayError('Existe um envio pendente para esta caixa.');
+    fields={...fields,proof:photoDraft||undefined,at:Date.now(),eventId:crypto.randomUUID()}
+  }
   inflight=true;
   const seq=++seqRequest;
   document.body.classList.add('saving');
   const modal=document.querySelector('dialog[open]');
   modal?.classList.add('saving');
   try{
+    if(saveService&&!admin()&&!navigator.onLine)return await saveLocal7(action,fields,done);
     const data=await call({action,...fields,rev:state.rev});
     if(seq!==seqRequest)return;
     if(data.logout){signOut('Senha alterada. Entre novamente.');return}
@@ -1986,7 +2187,10 @@ async function write(action,fields={},done){
         syncMark(false)
       }
     }
-    if(e.network)syncMark(false);
+    if(e.network){
+      syncMark(false);
+      if(saveService&&!admin())return await saveLocal7(action,fields,done)
+    }
     displayError(e.message)
   }finally{inflight=false;document.body.classList.remove('saving');modal?.classList.remove('saving')}
 }
@@ -2036,6 +2240,7 @@ async function boot(){
         setSession(old);applyTeam(data,true);return
       }catch(e){
         if(e.status!==401){
+          if(e.network&&await tryLocal(old))return;
           loginStatus('Conexão indisponível','problem');
           authMessage('Não foi possível confirmar o acesso. Reconecte e tente novamente.');
           $('retrySession').hidden=false;
@@ -2131,41 +2336,185 @@ $('legacyCopyBtn').onclick=()=>{
 };
 
 $('oBairro').replaceChildren(...Array.from($('bairro').options,x=>new Option(x.text,x.value)));
-function editOrder(j=null){
-  if(!admin())return;
-  $('orderForm').reset();
-  $('orderHeading').textContent=j?'Editar '+badge(j.seq):'Nova ordem de serviço';
-  $('submitOrder').textContent=j?'Salvar alterações':'Adicionar à fila';
-  $('oPick').replaceChildren(new Option('Escolha a caixa',''),...state.boxes.filter(b=>b.status!=='free'&&!state.orders.some(o=>o!==j&&o.box===b.n))
-    .map(b=>new Option('Caixa '+num(b.n)+' · '+b.client+' · '+b.bairro,b.n)));
-  $('oType').value=j?.type||'delivery';
-  if(j){
-    $('oPick').value=j.box||'';
-    for(const [id,k] of [['oName','client'],['oPhone','phone'],['oStreet','street'],['oNumber','number'],['oBairro','bairro'],['oNote','note']])$(id).value=j[k]||''
+let favOnly=false,orderPin=null,placeMode=false;
+const clientKey=b=>norm(b.client)+'|'+fullPhone(b.phone);
+const workKey=d=>clientKey(d)+'|'+(d.street?[norm(d.street),norm(d.number),norm(d.bairro)].join('|'):String(d.mapPin));
+function people7(){
+  const db=new Map();
+  for(const d of [...(state.places||[]),...state.boxes,...state.orders,...state.closed]){
+    if(!d.client||!d.phone||(!d.street&&!d.mapPin)||d.cancelled)continue;
+    const key=clientKey(d);
+    if(!db.has(key))db.set(key,{client:d.client,phone:d.phone,sites:[],visits:0});
+    const p=db.get(key);
+    if(!p.sites.some(v=>workKey(v)===workKey(d))){
+      p.sites.push(d);p.visits+=d.visits||0
+    }
   }
+  for(const c of db.values()){
+    c.sites.sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite));
+    const paid=state.payments.filter(p=>sameClient(c,p)).length;
+    const active=state.boxes.filter(b=>b.status!=='free'&&sameClient(c,b)).length;
+    c.visits=Math.max(c.visits,paid+active)
+  }
+  return [...db.values()].sort((a,b)=>b.visits-a.visits||a.client.localeCompare(b.client,'pt-BR'))
+}
+function sameClient(a,b){
+  return norm(a.client)===norm(b.client)&&(!b.phone||!a.phone||fullPhone(a.phone)===fullPhone(b.phone))
+}
+const debt7=d=>state.payments.filter(b=>b.method==='pending'&&sameClient(d,b));
+function localDebt(d){
+  const pending=debt7(d);
+  $('localAlert').textContent=pending.length?'Confira antes de salvar. Há '+money(total7(pending))+' em aberto para '+d.client+(pending.some(p=>!p.phone)?' (confira os registros antigos pelo nome).':'.'):''
+}
+function clients7(){
+  if(!admin())return;
+  $('clientQuery').value='';favOnly=false;drawPeople();openModal('directory')
+}
+function drawPeople(){
+  chosen($('frequent'),!favOnly);chosen($('favorites'),favOnly);
+  const q=norm($('clientQuery').value),digits=q.replace(/\D/g,'');
+  const root=$('people');root.replaceChildren();
+  for(const c of people7()){
+    const places=c.sites.filter(d=>(!favOnly||d.favorite)&&(!q||norm([d.client,d.phone,addressOf(d)].join(' ')).includes(q)||digits.length>2&&fullPhone(d.phone).includes(digits)));
+    if(!places.length)continue;
+    const box=make7(root,'article','clientTile');
+    const title=make7(box,'div','line','<div><b>'+esc(c.client)+'</b><small>'+esc(c.phone)+' · '+c.visits+(c.visits===1?' locação':' locações')+'</small></div>');
+    actionButton(title,'Obra',()=>{ $('directory').close();editOrder(null,{client:c.client,phone:c.phone},true)},'quick','plus');
+    const due=debt7(c);
+    if(due.length)actionButton(box,money(total7(due))+' em aberto',()=>{$('directory').close();goFin('Pending')},'textAction bad','wallet');
+    for(const d of places){
+      const line=make7(box,'div','spot','<span><b>'+esc(addressOf(d)||'Ponto GPS')+'</b><small>'+esc(d.instructions||'')+'</small></span>');
+      const star=actionButton(line,'',()=>write('place',{draft:{...placeFields(d),favorite:!d.favorite}},()=>drawPeople()),'starBtn','star');
+      chosen(star,!!d.favorite);star.setAttribute('aria-label',d.favorite?'Remover dos favoritos':'Favoritar endereço');
+      const row=make7(box,'div','smallActions');
+      actionButton(row,'Repetir pedido',()=>repeat7(d),'','sync');
+      actionButton(row,'Ver obra',()=>{$('directory').close();editOrder(null,d,true)},'','edit')
+    }
+  }
+  if(!root.childElementCount)make7(root,'p','',favOnly?'Toque na estrela de uma obra para encontrá-la aqui.':'Nenhum cliente encontrado. Cadastre uma obra ou crie uma ordem.')
+}
+function placeFields(d){
+  const {client,phone,number,street,bairro,mapPin,gpsAccuracy,instructions,favorite}=d;
+  return {client,phone,number,street,bairro,mapPin,gpsAccuracy,instructions,favorite}
+}
+$('clientQuery').oninput=drawPeople;
+$('frequent').onclick=()=>{favOnly=false;drawPeople()};
+$('favorites').onclick=()=>{favOnly=true;drawPeople()};
+$('newPlace').onclick=()=>{$('directory').close();editOrder(null,null,true)};
+const orderInputs={oName:'client',oPhone:'phone',oStreet:'street',oNumber:'number',oBairro:'bairro',oInstructions:'instructions'};
+function currentDraft(){
+  const d={};
+  for(const [id,k] of Object.entries(orderInputs))d[k]=$(id).value.trim();
+  return {...d,...orderPin,favorite:$('saveFav').checked,note:$('oNote').value.trim(),type:$('oType').value,box:Number($('oPick').value)}
+}
+function usePlace(d){
+  if(d.bairro&&![...$('oBairro').options].some(o=>o.value===d.bairro))$('oBairro').add(new Option(d.bairro,d.bairro));
+  for(const [id,k] of Object.entries(orderInputs))$(id).value=d[k]||'';
+  $('saveFav').checked=!!d.favorite;
+  orderPin=validPin(d.mapPin)?{mapPin:d.mapPin,gpsAccuracy:d.gpsAccuracy}:null;
+  $('matchPlaces').replaceChildren();
+  orderAdvice()
+}
+function orderAdvice(){
+  const pickup=$('oType').value!=='delivery';
+  const p=pickup?state.boxes.find(b=>b.n===Number($('oPick').value)):currentDraft();
+  $('hasPin').hidden=pickup||!orderPin;
+  for(const id of ['oStreet','oNumber','oBairro'])$(id).required=!pickup&&!orderPin;
+  if(pickup){
+    const site=p&&state.places.find(d=>workKey(d)===workKey(p));
+    $('oInstructions').value=site?.instructions||''
+  }
+  $('matchPlaces').hidden=pickup;
+  $('localAlert').textContent='';$('suggestPlan').replaceChildren();
+  if(!p)return;
+  localDebt(p);
+  if(!placeMode&&(p.mapPin||p.street&&p.bairro))advice($('suggestPlan'),{...p,type:$('oType').value,box:pickup?p.n:undefined})
+}
+function matches7(field){
+  const val=norm($(field).value),digits=val.replace(/\D/g,'');
+  $('matchPlaces').replaceChildren();
+  if(val.length<2)return;
+  const matches=people7().filter(c=>field==='oPhone'?digits&&fullPhone(c.phone).includes(digits):norm(c.client).includes(val));
+  for(const c of matches.slice(0,8))for(const d of c.sites){
+    feed($('matchPlaces'),d.client+' · '+d.phone,addressOf(d)||'Ponto GPS',()=>usePlace(d),d.favorite?'star':'pin')
+  }
+  if(matches.length===1&&matches[0].sites.length===1){
+    const d=matches[0].sites[0],exact=field==='oPhone'?fullPhone(val)===fullPhone(d.phone):norm(d.client)===val;
+    const matchesOther=field==='oPhone'?(!$('oName').value||norm($('oName').value)===norm(d.client)):(!$('oPhone').value||fullPhone($('oPhone').value)===fullPhone(d.phone));
+    if(exact&&matchesOther&&!$('oStreet').value&&!orderPin&&!placeMode)usePlace(d)
+  }
+}
+for(const id of ['oPhone','oName'])$(id).oninput=()=>{orderAdvice();matches7(id)};
+for(const id of ['oStreet','oNumber','oBairro'])$(id).oninput=()=>{orderPin=null;orderAdvice()};
+$('removeOrderPin').onclick=()=>{orderPin=null;orderAdvice()};
+$('oPick').onchange=orderAdvice;
+function repeat7(d){
+  if($('directory').open)$('directory').close();
+  closePanel();
+  const place=state.places.find(v=>workKey(v)===workKey(d))||d;
+  editOrder(null,place);
+  $('orderHeading').textContent='Repetir entrega'
+}
+function editOrder(j=null,initial=null,saveOnly=false){
+  if(!admin())return;
+  $('orderForm').reset();placeMode=saveOnly;orderPin=null;
+  $('orderHeading').textContent=saveOnly?'Cadastro de obra':j?'Editar '+badge(j.seq):'Nova ordem de serviço';
+  $('submitOrder').textContent=saveOnly?'Salvar obra':j?'Salvar alterações':'Adicionar à fila';
+  $('orderTypeRow').hidden=saveOnly;
+  $('oNote').parentElement.hidden=saveOnly;
+  $('oPick').replaceChildren(new Option('Escolha a caixa',''),...state.boxes.filter(b=>b.status!=='free'&&!state.orders.some(o=>o.id!==j?.id&&o.box===b.n))
+    .map(b=>new Option('Caixa '+num(b.n)+' · '+b.client+' · '+b.bairro,b.n)));
+  $('oType').value=j?.type||'delivery';$('oPick').value=j?.box||'';$('oNote').value=j?.note||'';
+  if(initial||j)usePlace(initial||{...j,favorite:state.places.find(d=>workKey(d)===workKey(j))?.favorite});
+  $('matchPlaces').replaceChildren();
   $('oType').onchange=()=>{
-    const pickup=$('oType').value==='pickup';
+    const pickup=$('oType').value!=='delivery';
     $('oPickRow').hidden=$('oPick').disabled=!pickup;$('oPick').required=pickup;
     all('#orderForm .dest').forEach(el=>el.hidden=pickup);
     all('#orderForm .dest input,#orderForm .dest select').forEach(el=>el.disabled=pickup);
     $('submitOrder').disabled=pickup&&$('oPick').options.length<2;
-    if($('submitOrder').disabled)$('oPick').options[0].text='Sem caixas para recolher'
+    if($('submitOrder').disabled)$('oPick').options[0].text='Sem caixas para recolher';
+    orderAdvice()
   };
   $('oType').onchange();
+  if(j)$('oInstructions').value=j.instructions||'';
   $('orderForm').onsubmit=e=>{
     e.preventDefault();
-    const val=id=>$(id).value.trim();
-    const draft={type:val('oType'),box:Number(val('oPick')),client:val('oName'),phone:val('oPhone'),
-      street:val('oStreet'),number:val('oNumber'),bairro:val('oBairro'),note:val('oNote')};
-    write(j?'editOrder':'addOrder',{order:j?.id,draft},()=>{
-      $('orderModal').close();historic=false;renderOrders();
-      const order=j||state.orders.at(-1);
-      document.querySelector('[data-job="'+order.id+'"]')?.scrollIntoView({block:'center'});
+    const draft=currentDraft();
+    write(saveOnly?'place':j?'editOrder':'addOrder',{order:j?.id,draft},()=>{
+      $('orderModal').close();
+      if(saveOnly){clients7();return}
+      const order=j||state.orders.at(-1);queue7(order.id);
       toast(j?'Ordem atualizada':badge(order.seq)+' adicionada ao fim da fila')
     })
   };
-  openModal('orderModal')
+  openModal('orderModal');loadFleet(true)
 }
+function autoDelivery(source=''){
+  const target=$('deliverySuggestions');
+  target.replaceChildren();$('deliveryDebt').textContent='';
+  if(!admin()||$('noClientDelivery').checked)return;
+  const current={client:$('name').value.trim(),phone:$('phone').value.trim()};
+  const pending=debt7(current);
+  if(pending.length)$('deliveryDebt').textContent=money(total7(pending))+' em aberto. Confira a pendência antes de concluir.';
+  if(editing||currentOrder||!source)return;
+  const val=norm($(source).value),digits=val.replace(/\D/g,'');
+  if(val.length<2)return;
+  const match=people7().filter(c=>source==='phone'?digits&&fullPhone(c.phone).includes(digits):norm(c.client).includes(val));
+  const select=d=>{
+    for(const key of ['phone','street','number','bairro'])$(key).value=d[key]||'';
+    $('name').value=d.client;
+    deliveryPin=validPin(d.mapPin)?{ll:d.mapPin,accuracy:d.gpsAccuracy}:null;
+    displayDeliveryLocation();autoDelivery()
+  };
+  for(const c of match.slice(0,6))for(const d of c.sites)feed(target,d.client+' · '+d.phone,addressOf(d)||'Ponto GPS',()=>select(d),d.favorite?'star':'pin');
+  if(match.length===1&&match[0].sites.length===1&&!$('street').value&&!deliveryPin){
+    const c=match[0];
+    const sameName=norm(current.client)===norm(c.client),sameTel=fullPhone(current.phone)===fullPhone(c.phone);
+    if((source==='phone'&&sameTel&&(!current.client||sameName))||(source==='name'&&sameName&&(!current.phone||sameTel)))select(c.sites[0])
+  }
+}
+for(const key of ['name','phone'])$(key).oninput=()=>autoDelivery(key);
 $('addOrder').onclick=()=>editOrder();
 $('showQueue').onclick=()=>{historic=false;renderOrders()};
 $('showClosed').onclick=()=>{historic=true;renderOrders()};
@@ -2175,7 +2524,7 @@ function actionButton(scope,caption,handler,css='',symbol=''){
   scope.append(b);return b
 }
 function fulfill(j){
-  if(j.type==='pickup'){
+  if(j.type==='pickup'||j.type==='swap'){
     selected=state.boxes.find(b=>b.n===j.box);
     if(!selected||selected.status==='free')return toast('Esta caixa já foi recolhida.');
     beginCollect(j);return
@@ -2185,8 +2534,11 @@ function fulfill(j){
 function renderOrders(){
   if(!loggedIn()||moving)return;
   if(admin())legacyInfo();
-  const list=historic?state.closed:state.orders;
-  $('todoCount').textContent=state.orders.length;$('doneCount').textContent=state.closed.length;
+  const original=historic?state.closed:state.orders.filter(j=>!pendingOrder7(j));
+  const focus=driverFocus(original);
+  const list=focus?[focus,...original.filter(v=>v!==focus)]:original;
+  $('ordersView').querySelector('h1').textContent=admin()?'Ordens de serviço':'Meus serviços';
+  $('todoCount').textContent=state.orders.filter(j=>!pendingOrder7(j)).length;$('doneCount').textContent=state.closed.length;
   chosen($('showQueue'),!historic);chosen($('showClosed'),historic);
   $('dragTip').hidden=!admin()||historic||list.length<2;
   const out=$('orderList');out.replaceChildren();
@@ -2200,7 +2552,7 @@ function renderOrders(){
     const phone=(j.phone||'').replace(/[^\d+]/g,'');
     const el=document.createElement('article');
     el.className='job'+(!historic&&!i?' next':'');el.dataset.job=j.id;
-    const heading=(pickup?'Recolher':'Entrega')+(j.box?' · Caixa '+num(j.box):'');
+    const heading=tripKind(j)+(j.box?' · Caixa '+num(j.box):'')+(j.replacement?' por '+num(j.replacement):'');
     el.innerHTML='<div class="jobLine">'+(historic?'':'<div class="jobRank">'+(i+1)+'</div>')+
       '<div class="jobLabel"><b>'+esc(heading)+'</b><small>'+badge(j.seq)+' · '+osTime(j.createdAt)+'</small></div>'+
       (historic?'<span class="jobDone '+(j.cancelled?'cancelled':'')+'">'+(j.cancelled?'Cancelada':'Concluída')+'</span>':'')+'</div>'+
@@ -2209,6 +2561,7 @@ function renderOrders(){
     if(historic)el.innerHTML+='<span class="jobFoot">'+esc(j.finishedBy)+' · '+osTime(j.finishedAt)+'</span>';
     else{
       if(j.by)el.innerHTML+='<span class="jobFoot busy">Em andamento · '+esc(j.worker)+'</span>';
+      jobTools(el,j,focus===j);
       tripButtons(el,j);
       if(admin()&&list.length>1){
         const grip=actionButton(el.querySelector('.jobLine'),'',()=>{},'grab','grip');
@@ -2219,15 +2572,16 @@ function renderOrders(){
         if(!j.by)actionButton(line,'Editar',()=>editOrder(j),'','edit');
         else actionButton(line,'Liberar',()=>write('release',{order:j.id}),'','sync');
         actionButton(line,'Cancelar',()=>confirmIt('Cancelar '+badge(j.seq),'Retirar a ordem de '+j.client+' da fila? Ela ficará na lista de encerradas.','Cancelar OS',close=>write('cancel',{order:j.id},close),true),'danger');
-        actionButton(line,pickup?'Recolher':'Entregar',()=>fulfill(j),'advance','truck')
+        actionButton(line,j.type==='swap'?'Trocar':pickup?'Recolher':'Entregar',()=>fulfill(j),'advance','truck')
       }else if(canDo){
         const ops=document.createElement('div');ops.className='workLinks';el.append(ops);
         if(j.by)actionButton(ops,'Liberar',()=>write('release',{order:j.id}),'secondary');
-        actionButton(ops,j.by?(pickup?'Confirmar recolhimento':'Registrar entrega'):'Iniciar serviço',()=>{
-          if(j.by)fulfill(j);else askShare(j,true)
+        actionButton(ops,j.by?(j.type==='swap'?'Confirmar troca':pickup?'Confirmar recolhimento':'Registrar entrega'):'Iniciar serviço',()=>{
+          if(j.by||!navigator.onLine||$('syncNow').classList.contains('offline'))fulfill(j);else askShare(j,true)
         },i===0||j.by?'primary':'secondary','truck')
       }
     }
+    if(historic)jobTools(el,j,false);
     out.append(el)
   });
   if(historic&&list.length===200)out.insertAdjacentHTML('beforeend','<p>Exibindo as 200 ordens encerradas mais recentes.</p>')
@@ -2391,16 +2745,17 @@ function openDetails(b){
     (free?'':!admin()?client+field('Entrega',start):'<div class="amount"><span class="quiet">Valor até hoje</span><b>'+money(valueFor(b))+'</b><span class="quiet">'+(days>PRAZO?money(BASE)+' + '+money(valueFor(b)-BASE)+' por '+duration(days-PRAZO)+' além do prazo':'Até 3 dias inclusos')+'</span></div>'+
     client+field('Entrega',start)+field('Pagamento',payLabel(b.deliveryPayment)))+
     '<h3>'+(free?'Último endereço registrado':'Endereço da entrega')+'</h3>'+waze(b);
-  detailActions(b);
+  detailActions(b);detailButtons(b);
   $('collect').hidden=$('editDelivery').hidden=free;$('assign').hidden=!free;
   openModal('detailModal')
 }
 function clientState(){
   const no=$('noClientDelivery').checked;
+  if(!editing)$('deliveryCamera').hidden=no;
   for(const id of ['phone','name','deliveryPayment'])$(id).disabled=no||(id==='deliveryPayment'&&!admin());
   all('.clientfield').forEach(el=>el.hidden=no)
 }
-$('noClientDelivery').onchange=clientState;
+$('noClientDelivery').onchange=()=>{clientState();autoDelivery()};
 // A fix belongs to the open form until the driver saves the delivery.
 let deliveryPin=null,deliveryRequest=null,suggestedBairro=false;
 const previewFrame=$('deliveryPreview');
@@ -2481,9 +2836,9 @@ function openDelivery(b=null,edit=false,order=null){
   $('saveDelivery').textContent=edit?'Salvar alterações':order?'Concluir entrega':'Salvar entrega';
   $('noClientRow').hidden=$('noClientDelivery').disabled=edit||!!order;
   $('noClientDelivery').checked=false;clientState();
-  const available=state.boxes.filter(x=>x.status==='free'||x===b);
+  const available=state.boxes.filter(x=>(x.status==='free'||x===b)&&!reserved7(x.n));
   $('boxNumber').replaceChildren(...available.map(x=>new Option('Caixa '+num(x.n),x.n)));
-  if(!available.length){alert('Não há caixas livres para entrega.');return}
+  if(!available.length){alert('Não há caixas livres para entrega ou há registros pendentes.');return}
   if(b)$('boxNumber').value=b.n;
   $('boxNumber').disabled=edit;
   $('deliveryPayment').value=edit?b.deliveryPayment||'pending':'pending';
@@ -2497,6 +2852,8 @@ function openDelivery(b=null,edit=false,order=null){
   deliveryRequest=null;suggestedBairro=false;
   deliveryPin=(edit||order)&&validPin(b.mapPin)?{ll:b.mapPin.slice(),accuracy:b.gpsAccuracy}:null;
   displayDeliveryLocation();
+  autoDelivery();
+  initPhoto('delivery',!edit);
   openModal('deliveryModal')
 }
 $('navDelivery').onclick=()=>{if(pinEdit)endPin(false);if($('detailModal').open)$('detailModal').close();openDelivery()};
@@ -2506,6 +2863,7 @@ $('deliveryForm').onsubmit=e=>{
   e.preventDefault();
   if(deliveryRequest)return;
   const empty=$('noClientDelivery').checked;
+  if(!empty&&converting)return displayError('Aguarde a foto e a localização.');
   const [client,phone,street,number,bairro]=['name','phone','street','number','bairro'].map(k=>$(k).value.trim());
   const n=Number($('boxNumber').value),order=currentOrder?.id;
   write('deliver',{order,n,edit:editing,empty,client,phone,street,number,bairro,mapPin:deliveryPin?.ll,gpsAccuracy:deliveryPin?.accuracy,
@@ -2520,7 +2878,7 @@ $('deliveryForm').onsubmit=e=>{
   })
 };
 $('collect').onclick=()=>{
-  const job=state.orders.find(o=>o.type==='pickup'&&o.box===selected?.n);
+  const job=state.orders.find(o=>o.type!=='delivery'&&o.box===selected?.n);
   if(job&&!admin()&&job.by&&job.by!==state.me.id)return displayError('Outro motorista está atendendo esta caixa.');
   $('detailModal').close();beginCollect(job||null)
 };
@@ -2530,24 +2888,14 @@ function beginCollect(j=null){
   all('[data-pay]').forEach(btn=>chosen(btn,false));
   $('collectInfo').innerHTML=(j?badge(j.seq)+' · ':'')+'Caixa '+esc(num(selected.n))+' · '+esc(selected.client)+
     (admin()?'<strong>'+money(valueFor(selected))+'</strong>':'<p>A caixa ficará disponível para a próxima entrega.</p>');
+  setupCollect(j);
   openModal('collectModal')
 }
 all('[data-pay]').forEach(btn=>btn.onclick=()=>{
   selectedPay=btn.dataset.pay;$('confirmCollect').disabled=false;
   all('[data-pay]').forEach(x=>chosen(x,btn===x))
 });
-$('confirmCollect').onclick=()=>{
-  if((admin()&&!selectedPay)||!selected||selected.status==='free')return;
-  const value=valueFor(selected),box=selected.n,order=currentOrder?.id;
-  write('collect',{n:box,order,method:admin()?selectedPay:undefined},()=>{
-    $('collectModal').close();
-    if(order){historic=false;show('orders')}
-    $('successBox').innerHTML='<div class="free"><span class="mark">'+icon('free')+'</span></div><h2>Caixa '+esc(num(box))+' recolhida</h2>'+
-      (admin()?'<p>'+payLabel(selectedPay)+' · '+money(value)+'</p>':'<p>Caixa disponível para a próxima entrega.</p>');
-    openModal('successModal');selected=null
-  })
-};
-
+$('confirmCollect').onclick=()=>confirmCollection();
 function renderFinance(){
   const sum=items=>items.reduce((s,x)=>s+Number(x.value||0),0);
   const amounts=method=>sum(state.payments.filter(x=>x.method===method));
@@ -2562,12 +2910,13 @@ function renderFinance(){
     for(const method of ['cash','card']){
       actionButton(item.lastChild,'Receber · '+payLabel(method),()=>confirmIt('Confirmar recebimento','Registrar '+money(p.value)+' em '+payLabel(method).toLowerCase()+' para a caixa '+num(p.box)+'?','Receber',close=>write('settle',{id:String(p.id),method},()=>{close();toast('Recebimento registrado')})),'',method)
     }
+    actionButton(item,'Cobrar por WhatsApp',()=>message7(p,'payment'),'textAction','chat');
     $('pendingList').append(item)
   }
-  $('dieselList').innerHTML=state.dieselExpenses.length?state.dieselExpenses.slice().reverse().map(x=>'<div class="record"><div class="line"><b>'+money(x.value)+'</b><button class="delete" data-diesel-delete="'+esc(x.id)+'" aria-label="Excluir gasto de '+money(x.value)+'">'+icon('trash')+'</button></div><span>'+esc(x.note||'Abastecimento')+'</span><small>'+esc(x.date)+'</small></div>').join(''):'<p>Nenhum abastecimento registrado.</p>';
+  $('dieselList').innerHTML=state.dieselExpenses.length?state.dieselExpenses.slice().reverse().map(x=>'<div class="record"><div class="line"><b>'+money(x.value)+'</b><button class="delete" data-diesel-delete="'+esc(x.id)+'" aria-label="Excluir gasto de '+money(x.value)+'">'+icon('trash')+'</button></div><span>'+esc((x.category||'Diesel')+(x.note?' · '+x.note:''))+'</span><small>'+esc(x.date)+'</small></div>').join(''):'<p>Nenhum gasto registrado.</p>';
   all('[data-diesel-delete]').forEach(b=>b.onclick=()=>{
     const index=state.dieselExpenses.findIndex(x=>String(x.id)===b.dataset.dieselDelete);
-    if(index>=0&&confirm('Excluir o gasto de '+money(state.dieselExpenses[index].value)+' com diesel?')){
+    if(index>=0&&confirm('Excluir o gasto de '+money(state.dieselExpenses[index].value)+'?')){
       write('removeExpense',{id:String(state.dieselExpenses[index].id)})
     }
   })
@@ -2589,7 +2938,7 @@ $('dieselForm').onsubmit=e=>{
   e.preventDefault();
   const raw=$('dieselValue').value.trim(),value=Number(raw.replace(',','.'));
   if(!/^\d+([.,]\d{1,2})?$/.test(raw)||!Number.isFinite(value)||value<=0){alert('Informe um valor válido, como 50,00.');return}
-  write('expense',{value,note:$('dieselNote').value.trim()},()=>{$('dieselForm').reset();toast('Gasto registrado')})
+  write('expense',{value,category:$('expenseKind').value,note:$('dieselNote').value.trim()},()=>{$('dieselForm').reset();toast('Gasto registrado')})
 };
 function reports(){
   $('reportCount').textContent=state.history.length;
@@ -2613,7 +2962,8 @@ $('newBoxShortcut').onclick=()=>$('newBox').click();
 $('backFinance').onclick=()=>show('finance');
 function render(){
   if(!loggedIn())return;
-  if(view==='boxes')renderBoxes();
+  if(view==='home')renderHome();
+  else if(view==='boxes')renderBoxes();
   else if(view==='orders')renderOrders();
   else if(view==='map')renderMap();
   else if(view==='finance'&&admin())renderFinance();
@@ -2621,7 +2971,7 @@ function render(){
   else if(view==='settings')profile()
 }
 function show(key){
-  if(!loggedIn()||(!admin()&&['finance','reports'].includes(key)))return;
+  if(!loggedIn()||(!admin()&&['home','finance','reports'].includes(key)))return;
   view=key;
   all('[data-view]').forEach(b=>{
     const on=b.dataset.view===key;
@@ -2796,7 +3146,7 @@ function drawBaseMap(ctx,frame,position,z,preview){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const sx=x=>(x-left)*s,sy=y=>(y-top)*s;
   const regions=preview?[[w/2,h/2-15,22,32]]:pinEdit?[]:placeButtons(w,h,sx,sy);
-  if(!preview&&!pinEdit)drawTrips(ctx,sx,sy,regions);
+  if(!preview&&!pinEdit){drawTrips(ctx,sx,sy,regions);showStops(sx,sy)}
   const occupied=(x,y,a,b)=>regions.some(r=>Math.abs(x-r[0])<(r[2]+a)/2+4&&Math.abs(y-r[1])<(r[3]+b)/2+4);
   function textAt(str,x,y,angle,size,bold,outline,col,width){
     ctx.font=bold+' '+size+'px Jakarta, sans-serif';
@@ -2885,6 +3235,7 @@ function fitMarkers(){
   leaveFollow();
   tripFitAll=allMap();
   const journeys=tripFitAll?runningJobs().flatMap(tripPoints):[];
+  if(tripFitAll)journeys.push(...planMarks.map(m=>m.ll));
   if(journeys.length)return fitJourneys(shown.map(x=>x.ll).concat(journeys));
   if(!shown.length){city.setView(origin,13,{animate:false});return}
   city.fitBounds(shown.map(x=>x.ll),{animate:false,maxZoom:shown.length===1?17:16,paddingTopLeft:[24,87],paddingBottomRight:[24,58]});
@@ -2928,7 +3279,7 @@ function renderMap(fit=false){
   $('mappedCount').textContent=shown.length+' de '+state.boxes.length+' caixas';
   $('noResults').hidden=shown.length>0;
   $('noResults').textContent=missing?'Marque a posição em Revisar.':'Nenhuma caixa encontrada.';
-  refreshTrips();
+  plotPositions();refreshTrips();
   if(fit)fitMarkers();
   pollTrips(fit);
   requestDraw()
@@ -3003,7 +3354,7 @@ async function endPin(commit=false){
 }
 $('cancelPin').onclick=()=>endPin(false);
 $('savePin').onclick=()=>endPin(true);
-function readGps(){
+function readGps(anywhere=false){
   return new Promise(resolve=>{
     const fail=err=>resolve({error:err?.code===1?'Permita o acesso à localização nas configurações do navegador.':
       err?.code===3?'O GPS demorou para responder. Tente novamente.':'GPS indisponível. Verifique se a localização do celular está ativada.'});
@@ -3012,7 +3363,7 @@ function readGps(){
       const accept=({coords})=>{
         const ll=[coords.latitude,coords.longitude];
         if(!ll.every(Number.isFinite)){fail();return}
-        if(!validPin(ll)){resolve({error:'Local fora da área do mapa de Sapiranga.'});return}
+        if(!anywhere&&!validPin(ll)){resolve({error:'Local fora da área do mapa de Sapiranga.'});return}
         const accuracy=Number.isFinite(coords.accuracy)?Math.max(1,Math.round(coords.accuracy)):null;
         resolve({ll,accuracy})
       };
@@ -3058,7 +3409,7 @@ let tracks=new Map(),gpsClock=0,linkLost=false,tripFitAll=false;
 const runningJobs=()=>state.orders.filter(j=>j.by&&(admin()||j.by===state.me.id));
 const assignment=j=>j.trip||j.id;
 const myJob=(t,orders=state.orders)=>orders.find(j=>j.id===t.order&&j.by===state.me.id&&assignment(j)===t.run);
-const tripKind=j=>j.type==='pickup'?'Retirada':'Entrega';
+const tripKind=j=>j.type==='swap'?'Troca':j.type==='pickup'?'Retirada':'Entrega';
 const requestTrip=(t,action,fields={})=>call({action,order:t.order,run:t.run,link:t.link,...fields});
 const trackKey=SESSION+'-gps';
 function saveTrip(t){
@@ -3356,7 +3707,7 @@ function refreshTrips(){
   pane.hidden=!jobs.length;
   $('mapView').classList.toggle('withTrips',!!jobs.length);
   $('tripDetails').hidden=!jobs.length;
-  $('noResults').hidden=shown.length>0||!!jobs.length&&allMap();
+  $('noResults').hidden=shown.length>0||!!(jobs.length||planMarks.length)&&allMap();
   const layer=$('rideLayer');
   const active=new Set();
   routeGraphics=[];
@@ -3419,7 +3770,7 @@ function refreshTrips(){
         $('routeDestination').innerHTML=waze(j,true);
         $('routeOps').replaceChildren();
         if(!admin()&&tracker?.order!==j.id)actionButton($('routeOps'),'Ativar GPS',()=>askShare(j,false),'secondary','crosshair');
-        actionButton($('routeOps'),j.type==='pickup'?'Recolher':'Registrar entrega',()=>{const current=currentTrip();if(current)fulfill(current)},'primary','truck')
+        actionButton($('routeOps'),j.type==='swap'?'Confirmar troca':j.type==='pickup'?'Recolher':'Registrar entrega',()=>{const current=currentTrip();if(current)fulfill(current)},'primary','truck')
       }
     }
     routeGraphics.push(graphic)
@@ -3484,7 +3835,7 @@ async function pollTrips(force=false){
       }
       next.set(r.job,r)
     }
-    tracks=next;linkLost=false;gpsClock=result.time-Date.now();
+    tracks=next;linkLost=false;fleetChecked=true;gpsClock=result.time-Date.now();
     refreshTrips();
     const j=currentTrip(),p=j&&lastFix(j);
     if(p&&following===j.id)city.panTo(p.slice(0,2),{animate:false});
@@ -3499,6 +3850,644 @@ async function pollTrips(force=false){
     trackRead=false;
     if(!lastRead)pollTrips(true)
   }
+}
+// Only a valid driver's session can reopen its offline snapshot.
+// Delivery attempts have their own durable IDs, so retries cannot bill twice.
+let tasks7=[],sending7=false,restoringJobs=false,cacheWrites=Promise.resolve();
+function localDB(method,key,value){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('tele-field-v7',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('device');
+    req.onerror=req.onblocked=()=>reject(Error('Sem armazenamento neste aparelho.'));
+    req.onsuccess=()=>{
+      const db=req.result;
+      const tx=db.transaction('device',method==='get'?'readonly':'readwrite'),store=tx.objectStore('device');
+      const job=method==='get'?store.get(key):method==='put'?store.put(value,key):store.delete(key);
+      tx.oncomplete=()=>{db.close();resolve(job.result)};
+      tx.onabort=()=>{db.close();reject(tx.error)}
+    }
+  })
+}
+async function cacheCode(token){
+  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+  return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])
+}
+async function seal7(data,key){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data)));
+  return {iv,body}
+}
+async function read7(data,key){
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.iv},key,data.body)))
+}
+function cacheDriver(){
+  if(!loggedIn()||admin()||!access||leaving)return;
+  const {me,rev,boxes,orders,closed,exampleBoxes}=state,token=access;
+  cacheWrites=cacheWrites.then(async()=>{
+    const cache=await seal7({me,rev,boxes,orders,closed,exampleBoxes},await cacheCode(token));
+    if(token===access&&!leaving)await localDB('put','snapshot',cache)
+  }).catch(()=>{})
+}
+async function tryLocal(token){
+  try{
+    const snap=await read7(await localDB('get','snapshot'),await cacheCode(token));
+    if(snap.me.role!=='driver'||snap.me.expiry<=Date.now())return false;
+    setSession(token);applyTeam(snap,true);syncMark(false);return true
+  }catch{return false}
+}
+function reserved7(n){return tasks7.some(t=>t.fields.n===n||t.fields.replacement===n)}
+function pendingOrder7(j){return tasks7.some(t=>t.fields.order===j.id)}
+function queueKey(){return 'queue:'+state.me.id}
+async function saveTasks(list){
+  const id=queueKey();
+  if(!list.length)await localDB('delete',id);
+  else{
+    const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    await localDB('put',id,{key,...await seal7(list,key)})
+  }
+  tasks7=list;updateStrip()
+}
+function updateStrip(){
+  const n=tasks7.length,b=tasks7.filter(t=>t.review).length;
+  $('waitStrip').hidden=!n;
+  $('waitStrip').innerHTML=icon('sync')+'<span>'+n+(n===1?' envio pendente':' envios pendentes')+(b?' · '+b+' para conferir':'')+'</span> Revisar';
+  if($('pendingJobs').open)drawTasks();
+  if(view==='orders')renderOrders()
+}
+async function loadTasks(){
+  if(admin())return;
+  restoringJobs=true;
+  try{
+    const data=await localDB('get',queueKey());
+    tasks7=data?await read7(data,data.key):[];
+    updateStrip()
+  }catch{notice('O armazenamento local está indisponível. Conecte-se para registrar os serviços.')}
+  finally{restoringJobs=false}
+  flush7()
+}
+function compare7(data,fields){
+  return JSON.stringify([data.orders.find(j=>j.id===fields.order)||null,...[fields.n,fields.replacement].filter(Boolean).map(n=>data.boxes.find(b=>b.n===n)||null)])
+}
+function service7(action,f){
+  return action==='collect'||action==='swap'||action==='deliver'&&!f.edit&&!f.empty
+}
+async function saveLocal7(action,fields,done){
+  if(reserved7(fields.n)||reserved7(fields.replacement||-1)||fields.order&&tasks7.some(t=>t.fields.order===fields.order)){
+    displayError('Já existe um envio para esta ordem ou caixa. Confira os envios pendentes.');return false
+  }
+  const job=state.orders.find(j=>j.id===fields.order);
+  const b=state.boxes.find(b=>b.n===fields.n);
+  const task={action,fields,expected:compare7(state,fields),client:fields.client||job?.client||b?.client,seq:job?.seq,site:addressOf(fields)||addressOf(job||b||{})};
+  try{await saveTasks([...tasks7,task])}
+  catch{displayError('Sem espaço para guardar o registro. Mantenha esta tela aberta e tente salvar com internet.');return false}
+  if(tracker&&tracker.order===fields.order)stopGps(true);
+  if(done)done({offline:true});
+  toast('Guardado no aparelho. Aguardando conexão.');
+  return true
+}
+function drawTasks(){
+  const out=$('localTasks');out.replaceChildren();
+  make7(out,'p','','Mantenha o aplicativo aberto ao reconectar. Os registros só entram na frota após a confirmação da equipe.');
+  if(!tasks7.length){make7(out,'p','','Tudo sincronizado.');return}
+  for(const t of tasks7){
+    const item=make7(out,'div','journal');
+    make7(item,'b','',esc(({deliver:'Entrega',collect:'Retirada',swap:'Troca'})[t.action])+' · Caixa '+num(t.fields.n)+(t.fields.replacement?' por '+num(t.fields.replacement):''));
+    make7(item,'small','',esc([t.seq&&badge(t.seq),t.client,t.site,osTime(t.fields.at)].filter(Boolean).join(' · ')));
+    if(t.fields.proof?.image){
+      const img=make7(item,'img','');img.alt='Comprovante pendente';img.style.cssText='max-width:100%;max-height:140px;border-radius:12px;margin-top:10px';img.src='data:image/jpeg;base64,'+t.fields.proof.image
+    }
+    if(t.review){
+      make7(item,'p','localWarn',esc(t.review));
+      const b=state.boxes.find(b=>b.n===t.fields.n),job=state.orders.find(j=>j.id===t.fields.order);
+      make7(item,'small','',esc('Na equipe · '+(b?label(statusFor(b))+' '+b.client:'Caixa não encontrada')+(t.seq?(job?' · '+(job.worker||'Na fila'):' · Ordem fora da fila'):'')));
+      actionButton(item,'Conferir e tentar de novo',async()=>{
+        if(sending7)return;
+        await saveTasks(tasks7.map(q=>q===t?{...t,review:''}:q));$('pendingJobs').close();flush7()
+      },'textAction');
+      actionButton(item,'Descartar registro local',()=>confirmIt('Descartar este envio?','A foto e o registro guardados neste aparelho serão removidos. Os dados da equipe permanecem iguais.','Descartar',async close=>{
+        await saveTasks(tasks7.filter(q=>q!==t));close()
+      },true),'textAction bad')
+    }else make7(item,'small','','Aguardando sincronização')
+  }
+  actionButton(out,'Sincronizar agora',()=>{$('pendingJobs').close();flush7(true)},'primary','sync')
+}
+$('waitStrip').onclick=()=>{drawTasks();openModal('pendingJobs')};
+async function flush7(manual=false){
+  if(!loggedIn()||admin()||sending7||restoringJobs||leaving||!idleToSync()||!tasks7.some(t=>!t.review))return;
+  if(!navigator.onLine){if(manual)toast('Ainda sem conexão.');return}
+  sending7=true;
+  let sent=0;
+  try{
+    for(const t of tasks7.slice()){
+      if(t.review||!idleToSync()||leaving)continue;
+      const team=await call({action:'sync',rev:0});
+      if(!idleToSync()||leaving)break;
+      if(team.me.id!==state.me.id)return;
+      applyTeam(team);
+      const done=await call({action:'eventStatus',eventId:t.fields.eventId});
+      if(!idleToSync()||leaving)break;
+      if(!done.applied){
+        if(compare7(team,t.fields)!==t.expected){
+          t.review='A ordem ou caixa mudou. Confira com a administração antes de refazer o serviço.';
+          await saveTasks(tasks7.slice());continue
+        }
+        try{
+          const result=await call({action:t.action,...t.fields,rev:team.rev});
+          if(result.applied!==t.fields.eventId)throw Error('Aguardando confirmação.');
+          if(idleToSync())applyTeam(result)
+        }catch(e){
+          if(!e.status||e.status>=500||e.status===409||e.status===401)throw e;
+          t.review=e.message;await saveTasks(tasks7.slice());continue
+        }
+      }
+      await saveTasks(tasks7.filter(v=>v!==t));sent++
+    }
+    if(tasks7.some(t=>t.review))notice('Há registros para conferir. Toque em Revisar.');
+    if(sent)toast(sent===1?'Serviço sincronizado.':sent+' serviços sincronizados.')
+  }catch(e){
+    if(e.status===401)return signOut(e.message);
+    if(e.network)syncMark(false);
+    if(manual)toast('Envio pendente. O app tentará novamente.')
+  }finally{sending7=false}
+}
+window.addEventListener('online',()=>flush7());
+setInterval(()=>flush7(),8500);
+
+// Daily figures follow the collection time and the actual settlement time separately.
+const brDate=t=>new Date(t).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
+const dayText=t=>new Date(t).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Sao_Paulo'});
+const total7=rows=>rows.reduce((sum,r)=>sum+Number(r.value||0),0);
+const dayMS=86400000;
+const dueAt=b=>Date.parse(b.deliveredAt)+PRAZO*dayMS;
+const ago7=t=>{const n=Math.max(0,Math.floor((Date.now()-t)/60000));return n<60?n+' min':Math.floor(n/60)+' h '+(n%60)+' min'};
+function panel(title){
+  $('panelName').textContent=title;
+  $('panelInner').replaceChildren();
+  if(!$('panel7').open)openModal('panel7');
+  $('panel7').scrollTop=0;
+  return $('panelInner')
+}
+function make7(parent,tag,css,contents=''){
+  const node=document.createElement(tag);node.className=css;node.innerHTML=contents;parent.append(node);return node
+}
+function feed(parent,title,subtitle,click,ic='jobs',tone=''){
+  const b=make7(parent,'button','feed '+tone,icon(ic)+'<span><b>'+esc(title)+'</b><small>'+esc(subtitle)+'</small></span>'+icon('chevron'));
+  b.type='button';b.onclick=click;return b
+}
+function closePanel(){if($('panel7').open)$('panel7').close()}
+function openPanelBox(n){
+  const b=state.boxes.find(b=>b.n===n);
+  if(b)openDetails(b)
+}
+function queue7(id){
+  closePanel();historic=false;show('orders');
+  if(id)document.querySelector('[data-job="'+CSS.escape(id)+'"]')?.scrollIntoView({block:'center'})
+}
+function boxGroup(s){
+  clearFilters();$('statusFilter').value=s;show('boxes')
+}
+function goFin(area){
+  closePanel();show('finance');if(area)section(area)
+}
+function daily(){
+  const today=brDate(Date.now());
+  const match=(r,t)=>t?brDate(t)===today:String(r.date||'').slice(0,10)===today;
+  const billed=state.payments.filter(p=>match(p,p.collectedAt));
+  const paid=state.payments.filter(p=>p.method!=='pending'&&match(p,p.paidAt||p.collectedAt));
+  const expenses=state.dieselExpenses.filter(p=>match(p,p.at));
+  return {billed,paid,expenses,net:total7(paid)-total7(expenses)}
+}
+function dailyDetails(k,title){
+  const out=panel(title),a=daily();
+  if(k==='net')make7(out,'p','','Recebido hoje menos os gastos do dia. Saldo de <b>'+money(a.net)+'</b>.');
+  for(const key of k==='net'?['paid','expenses']:[k]){
+    const rows=a[key];
+    make7(out,'h3','',({billed:'Locações encerradas',paid:'Recebimentos',expenses:'Gastos'})[key]+' · '+money(total7(rows)));
+    if(!rows.length)make7(out,'p','','Nenhum lançamento hoje.');
+    for(const r of rows)feed(out,r.client||r.note||r.category||'Diesel',money(r.value)+(r.box?' · Caixa '+num(r.box)+' · '+payLabel(r.method):''),()=>r.box?timeline(r.box):goFin('Diesel'),r.box?'wallet':'fuel')
+  }
+  actionButton(out,'Ver financeiro',()=>goFin(),'secondary','wallet')
+}
+function notices7(){
+  const items=[];
+  const add=(title,sub,go,ic='bell',tone='warn')=>items.push([title,sub,go,ic,tone]);
+  const now=Date.now();
+  for(const b of state.boxes){
+    if(b.status==='free')continue;
+    if(statusFor(b)==='late')add('Caixa '+num(b.n)+' atrasada',b.client+' · '+duration(daysFor(b)-PRAZO)+' além do prazo',()=>openPanelBox(b.n),'late','danger');
+    else if(brDate(dueAt(b))===brDate(now))add('Caixa '+num(b.n)+' vence hoje',b.client+' · até '+timeString(dueAt(b)),()=>openPanelBox(b.n),'use')
+  }
+  for(const j of state.orders){
+    if(!j.by&&now-j.createdAt>=2*3600000)add(badge(j.seq)+' aguarda há '+ago7(j.createdAt),j.client+' · '+tripKind(j),()=>queue7(j.id),'jobs');
+    if(j.by&&fleetChecked&&!freshFix(lastFix(j)))add(j.worker+' · '+badge(j.seq),linkLost?'Sem conexão para verificar o GPS':lastFix(j)?'Último sinal às '+driverTime(lastFix(j)):'Sem localização compartilhada',()=>{closePanel();openTrip(j.id)},'crosshair')
+  }
+  for(const p of state.payments)if(p.method==='pending')add('Pagamento de '+money(p.value),p.client+' · Caixa '+num(p.box),()=>goFin('Pending'),'wallet');
+  return items
+}
+function drawNotices(parent,items){
+  parent.replaceChildren();
+  if(!items.length)make7(parent,'p','','Tudo em dia. Nenhum alerta agora.');
+  for(const args of items)feed(parent,...args)
+}
+function allNotices(){
+  const p=panel('Central de alertas');
+  make7(p,'p','','Vencimentos, atrasos, pagamentos, GPS e ordens há mais de 2 horas na fila.');
+  drawNotices(make7(p,'div','stack'),notices7())
+}
+function roadList(){
+  if(!loggedIn()||!admin()||view!=='home')return;
+  const alerts=notices7();
+  $('alertsN').textContent=alerts.length;$('alertsN').classList.toggle('hot',alerts.length>0);
+  drawNotices($('todayAlerts'),alerts.slice(0,3));
+  const active=runningJobs();
+  $('activeJobs').replaceChildren();
+  for(const j of active){
+    const pt=lastFix(j);
+    feed($('activeJobs'),j.worker+' · '+badge(j.seq),tripKind(j)+' · '+(pt?(freshFix(pt)?'GPS ativo · ':'Último sinal · ')+driverTime(pt):fleetChecked?'Sem sinal compartilhado':'Verificando sinal…'),()=>openTrip(j.id),'truck')
+  }
+  if(!active.length)make7($('activeJobs'),'p','','Nenhum serviço em andamento.')
+}
+function renderHome(){
+  if(!admin())return;
+  $('today').textContent=dayText(Date.now());
+  const count=state.orders.length;
+  $('allJobs').innerHTML='<b>'+count+'</b> Ver fila';
+  $('workStats').replaceChildren();$('stockStats').replaceChildren();
+  for(const [key,title] of [['delivery','Entregas'],['pickup','Retiradas'],['swap','Trocas']]){
+    const jobs=state.orders.filter(j=>j.type===key);
+    const b=make7($('workStats'),'button','','<b>'+jobs.length+'</b>'+title);
+    b.onclick=()=>{
+      const p=panel(title+' em aberto');
+      if(!jobs.length)make7(p,'p','','Nenhuma ordem deste tipo.');
+      jobs.forEach(j=>feed(p,badge(j.seq)+' · '+j.client,(j.worker||'Na fila')+' · '+addressOf(j),()=>queue7(j.id)));
+      actionButton(p,'Ver fila completa',()=>queue7(),'secondary','jobs')
+    }
+  }
+  for(const [s,t] of [['free','Livres'],['use','Locadas'],['late','Atrasadas']]){
+    const n=state.boxes.filter(b=>statusFor(b)===s).length;
+    make7($('stockStats'),'button',s,'<b>'+n+'</b>'+t).onclick=()=>boxGroup(s)
+  }
+  $('homeBoxes').textContent='Ver todas ('+state.boxes.length+')';
+  const d=daily();$('finDay').replaceChildren();
+  for(const [k,t] of [['billed','Faturado'],['paid','Recebido'],['expenses','Gastos'],['net','Saldo']]){
+    const v=k==='net'?d.net:total7(d[k]);
+    make7($('finDay'),'button','cashRow','<span>'+t+'</span><b class="'+(k==='paid'||k==='net'&&v>=0?'good':k==='expenses'||v<0?'bad':'')+'">'+money(v)+'</b>').onclick=()=>dailyDetails(k,t+' hoje')
+  }
+  $('homeSync').innerHTML=icon('sync')+esc($('syncTime').textContent);
+  roadList();loadFleet()
+}
+$('homeAdd').onclick=()=>editOrder();
+$('allJobs').onclick=()=>queue7();
+$('homeSync').onclick=()=>{synchronize(true);loadFleet(true)};
+$('homeBoxes').onclick=()=>boxGroup('all');
+$('goMoney').onclick=()=>goFin();
+$('streetMap').onclick=()=>{resetMapFilter();show('map')};
+$('alertsBtn').onclick=$('seeAlerts').onclick=allNotices;
+actionButton($('homeTools'),'Clientes',()=>clients7(),'','people');
+actionButton($('homeTools'),'Sugerir rota',()=>routePlan(),'','path');
+actionButton($('homeTools'),'Entrega',()=>openDelivery(),'','truck');
+function driverFocus(list){
+  if(admin()||historic)return null;
+  return list.find(j=>j.id===tracker?.order)||list.find(j=>j.by===state.me.id)||list.find(j=>!j.by)
+}
+function jobTools(el,j,focus){
+  if(focus){
+    el.classList.add('focused');
+    const head=document.createElement('div');head.className='driverHeadline';
+    head.innerHTML=(j.by?'Seu atendimento':'Próximo atendimento')+'<span>'+badge(j.seq)+'</span>';
+    el.prepend(head)
+  }
+  if(j.instructions)make7(el,'p','jobNote','<b>No local</b> · '+esc(j.instructions));
+  if(!historic&&!admin()&&j.by&&j.by!==state.me.id)return;
+  const box=make7(el,'div',admin()||historic?'cardTools':'driverTools');
+  if(!historic&&!admin()){
+    const tel=String(j.phone||'').replace(/[^+0-9]/g,'');
+    if(tel)make7(box,'a','',icon('phone')+'Ligar').href='tel:'+tel
+  }
+  if(!j.cancelled)actionButton(box,'WhatsApp',()=>message7(j,historic?(j.type==='delivery'?'delivered':j.type==='swap'?'swap':'picked'):'route'),'','chat');
+  if(historic&&j.eventId&&(admin()||j.finishedBy===state.me.name))actionButton(box,j.hasPhoto?'Foto e registro':'Registro',()=>showProof(j.eventId),'','photo');
+  if(admin()){
+    if(historic)actionButton(box,'Repetir pedido',()=>repeat7(j),'','sync');
+    else actionButton(box,'Proximidade',()=>nearPanel(j),'','pin')
+  }
+}
+const fullPhone=v=>{const n=String(v||'').replace(/\D/g,'');return n.length===10||n.length===11?'55'+n:n};
+function message7(b,kind){
+  const n=b.replacement||b.box||b.n,box=n?'caixa nº '+num(n):'caixa';
+  const payment=b.value||BASE,start=b.deliveredAt||b.finishedAt;
+  const date=start?new Date(start).getTime():0;
+  const addr=addressOf(b);
+  const choices={
+    route:['A caminho','Estamos a caminho para '+(b.type==='swap'?'a troca':b.type==='pickup'?'a retirada':'a entrega')+' da '+box+'.'+(addr?'\n📍 '+addr:'')+'\nPode confirmar se o acesso está liberado?'],
+    delivered:['Entrega realizada','A '+box+' foi entregue'+(date?' em '+brDate(date):'')+'.'+(addr?'\n📍 '+addr:'')+(date?'\n📅 Prazo até '+brDate(date+PRAZO*dayMS)+' às '+timeString(date+PRAZO*dayMS)+'.':'')+(admin()?'\nValor por 3 dias: '+money(BASE)+'.\nDiária adicional: '+money(EXTRA)+'.':'')],
+    picked:['Retirada realizada','Confirmamos a retirada da '+box+(b.finishedAt?' em '+brDate(b.finishedAt):'')+'. Obrigado pela preferência!'],
+    swap:['Troca realizada','Concluímos a troca'+(b.replacement?' da caixa nº '+num(b.box)+' pela nº '+num(b.replacement):' da caixa')+'. O novo prazo de locação começou na entrega.']
+  };
+  if(admin()){
+    if(b.deliveredAt||kind==='delivered')choices.due=['Vencimento','O prazo da '+box+(date?(date+PRAZO*dayMS<Date.now()?' venceu em ':' vence em ')+brDate(date+PRAZO*dayMS)+' às '+timeString(date+PRAZO*dayMS):' está chegando ao fim')+'. Após o prazo, a diária adicional é de '+money(EXTRA)+'. Podemos combinar a retirada?'];
+    if(kind==='payment')choices.payment=['Cobrança','Consta um pagamento pendente de '+money(payment)+' pela '+box+'. Poderia verificar, por favor? Se já pagou, encaminhe o comprovante para conferirmos.']
+  }
+  $('msgType').replaceChildren(...Object.entries(choices).map(([k,v])=>new Option(v[0],k)));
+  $('msgType').value=kind in choices?kind:'route';
+  $('msgPhone').value=b.phone||'';
+  function link(){
+    const tel=fullPhone($('msgPhone').value),valid=/^55[0-9]{10,11}$/.test(tel);
+    $('sendText').href='https://wa.me/'+(valid?tel:'')+'?text='+encodeURIComponent($('msgText').value);
+    $('sendText').textContent=valid?'Abrir WhatsApp':'Escolher contato'
+  }
+  $('msgType').onchange=()=>{
+    $('msgText').value='🚛 *Tele Entulho*\n\nOlá'+(b.client?', '+b.client:'')+'!\n\n'+choices[$('msgType').value][1]+'\n\nEstamos à disposição.';link()
+  };
+  $('msgText').oninput=$('msgPhone').oninput=link;
+  $('copyText').textContent='Copiar';
+  $('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('msgText').value);$('copyText').textContent='Copiado'}catch{$('msgText').select();$('copyText').textContent='Selecione e copie'}};
+  $('msgType').onchange();openModal('msgWindow')
+}
+
+// Proximity uses local geocoding and consented foreground fixes. No addresses go to a routing service.
+let fleetChecked=false,fleetBusy=false,fleetTime=0,plotJobs=false,planMarks=[];
+const geoDist=(a,b)=>Math.hypot((a[0]-b[0])*111.2,(a[1]-b[1])*111.2*Math.cos((a[0]+b[0])*Math.PI/360));
+const showKm=d=>d<1?Math.round(d*1000)+' m':d.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
+async function loadFleet(force=false){
+  if(!loggedIn()||!admin()||document.hidden||leaving||fleetBusy||(!force&&Date.now()-fleetTime<7500))return;
+  if(!runningJobs().length){tracks.clear();fleetChecked=true;roadList();return}
+  fleetBusy=true;fleetTime=Date.now();
+  try{
+    const cursors=Array.from(tracks.values()).filter(r=>r.points.length>1).map(r=>[r.job,r.points.length-1,r.points.at(-2)[3]]);
+    const data=await call({action:'routes',cursors});
+    if(leaving||!admin()||view==='map'&&!$('orderModal').open)return;
+    const next=new Map();
+    for(const r of data.routes){
+      const j=runningJobs().find(j=>j.id===r.job&&assignment(j)===r.run&&r.owner===j.by);
+      if(!j)continue;
+      if(r.start){
+        const old=tracks.get(r.job);
+        if(!old||old.points.length<=r.start||old.run!==r.run)continue;
+        r.points=old.points.slice(0,r.start).concat(r.points)
+      }
+      next.set(r.job,r)
+    }
+    tracks=next;gpsClock=data.time-Date.now();linkLost=false
+  }catch(e){
+    linkLost=true;if(e.status===401)signOut(e.message)
+  }finally{
+    fleetChecked=true;fleetBusy=false;roadList();
+    if($('orderModal').open&&$('oType').value==='delivery')orderAdvice()
+  }
+}
+function near7(dest,items,pos){
+  return items.map(x=>({x,p:pos(x)})).filter(o=>o.p).map(o=>({...o,km:geoDist(dest,o.p)})).sort((a,b)=>a.km-b.km)
+}
+const rankedDrivers=()=>runningJobs().filter(j=>freshFix(lastFix(j)));
+const driverPos=j=>lastFix(j)?.slice(0,2);
+const pos7=b=>locate(b).ll;
+function advice(out,j){
+  out.replaceChildren();
+  const dest=pos7(j);
+  if(!dest){out.textContent='Sem ponto de referência. Confira o endereço.';return}
+  const driver=near7(dest,rankedDrivers(),driverPos)[0];
+  const nearest=near7(dest,state.boxes.filter(b=>b.status==='free'),pos7)[0];
+  const pickup=near7(dest,state.orders.filter(q=>q.type==='pickup'&&!q.by&&q.id!==j.id&&q.box!==j.box),pos7)[0];
+  make7(out,'strong','','Proximidade da obra');
+  const item=(ic,t)=>make7(out,'div','line','<span>'+esc(t)+'</span>'+icon(ic));
+  item('truck',driver?driver.x.worker+' · '+showKm(driver.km)+' · em serviço':'Sem motorista com GPS recente');
+  if(j.type!=='pickup')item('grid',nearest?'Caixa livre '+num(nearest.x.n)+' · '+showKm(nearest.km)+(needsReview(nearest.x)?' (aprox.)':''):'Sem caixa livre com posição');
+  item('jobs',pickup?'Retirada '+badge(pickup.x.seq)+' · '+showKm(pickup.km)+(needsReview(pickup.x)?' (aprox.)':''):'Nenhuma retirada próxima com ponto');
+  make7(out,'small','',(needsReview(j)?'Destino aproximado. ':'')+'Distâncias em linha reta. Caixas usam o último local registrado.');
+  return {driver,nearest,pickup}
+}
+async function nearPanel(j){
+  await loadFleet(true);
+  if(!admin()||leaving)return;
+  const p=panel(tripKind(j)+' · '+badge(j.seq));
+  make7(p,'p','',esc(j.client)+' · '+esc(addressOf(j)));
+  const refs=advice(make7(p,'div','smartCard'),j);
+  if(!refs)return;
+  const {driver,nearest,pickup}=refs;
+  if(nearest&&j.type!=='pickup')feed(p,'Caixa '+num(nearest.x.n),addressOf(nearest.x)||'Último ponto',()=>openDetails(nearest.x),'grid');
+  if(pickup)feed(p,'Retirada · '+pickup.x.client,addressOf(pickup.x),()=>queue7(pickup.x.id),'jobs');
+  actionButton(p,'Ver no mapa',()=>{
+    closePanel();plotJobs=true;resetMapFilter();show('map');
+    fitJourneys([pos7(j),driver?.p,nearest?.p,pickup?.p].filter(Boolean))
+  },'primary','map')
+}
+function planRoute(start){
+  const list=state.orders,slots=[],pool=[];
+  list.forEach((j,i)=>{if(!j.by&&pos7(j)){pool.push(j);slots.push(i)}});
+  const result=list.slice(),steps=[];
+  let here=start,km=0;
+  for(const idx of slots){
+    const stop=here?near7(here,pool,pos7)[0]:{x:pool[0],km:0};
+    const j=stop.x;
+    pool.splice(pool.indexOf(j),1);
+    steps.push({idx,j,km:here?stop.km:null});
+    result[idx]=j;km+=stop.km;here=pos7(j)
+  }
+  return {result,km,steps}
+}
+async function routePlan(){
+  if(!admin())return;
+  await loadFleet(true);
+  if(leaving)return;
+  const rev=state.rev,drivers=rankedDrivers(),p=panel('Sugerir rota');
+  const sel=make7(make7(p,'label','','Ponto de partida'),'select','');
+  sel.id='routeOrigin';
+  for(const d of drivers)sel.add(new Option(d.worker+' · GPS atual','driver:'+d.id));
+  sel.add(new Option('Primeira ordem com endereço',''));
+  for(const b of state.boxes)if(b.status==='free'&&pos7(b))sel.add(new Option('Caixa livre '+num(b.n)+' · '+(b.bairro||'Última posição'),'box:'+b.n));
+  const body=make7(p,'div','');
+  const update=()=>{
+    body.replaceChildren();
+    const driver=drivers.find(j=>'driver:'+j.id===sel.value),box=state.boxes.find(b=>'box:'+b.n===sel.value);
+    const originPoint=driver?driverPos(driver):box?pos7(box):null;
+    const plan=planRoute(originPoint);
+    make7(body,'p','','A sugestão visita o ponto mais próximo a cada parada. Serviços em andamento e ordens sem localização mantêm a posição. Confira o caminho no Waze.');
+    if(!plan.steps.length){make7(body,'p','localWarn','Não há ordens livres com localização.');return}
+    make7(body,'div','fitTags','<span><b>'+plan.steps.length+'</b>paradas</span><span><b>'+showKm(plan.km)+'</b>em linha reta</span>');
+    plan.result.forEach((j,i)=>{
+      const step=plan.steps.find(s=>s.j===j);
+      make7(body,'div','spot','<span><b>'+(i+1)+'. '+esc(j.client)+' · '+tripKind(j)+'</b><small>'+badge(j.seq)+' · '+esc(j.bairro||'Ponto GPS')+(step?(step.km===null?' · Início':' · '+showKm(step.km))+(needsReview(j)?' · aprox.':''):j.by?' · Em andamento':' · Posição fixa')+'</small></span>')
+    });
+    const same=plan.result.every((j,i)=>j===state.orders[i]);
+    const apply=actionButton(body,same?'Fila já está nessa sequência':'Aplicar sequência',()=>{
+      if(state.rev!==rev){closePanel();routePlan();return}
+      write('sort',{ids:plan.result.map(j=>j.id)},()=>{queue7();toast('Sequência atualizada para a equipe')})
+    },'primary','jobs');
+    apply.disabled=same;
+    make7(body,'p','','Após aplicar, você ainda pode arrastar as ordens para ajustar a sequência.')
+  };
+  sel.onchange=update;update()
+}
+function plotPositions(){
+  planMarks=[];$('planOverlay').replaceChildren();
+  const enabled=admin()&&state.orders.length>0;
+  $('mapPlanner').hidden=!enabled;
+  chosen($('planToggle'),plotJobs);$('planToggle').textContent=plotJobs?'Ocultar ordens':'Ver ordens';
+  if(!enabled||!plotJobs)return;
+  state.orders.forEach((j,i)=>{
+    const ll=pos7(j);if(!ll)return;
+    const same=planMarks.find(m=>m.ll[0]===ll[0]&&m.ll[1]===ll[1]);
+    if(same){
+      same.items.push({j,i});same.btn.textContent=same.items.length+' ordens';same.btn.title='Ordens no mesmo ponto';return
+    }
+    const items=[{j,i}],title=(i+1)+' · '+tripKind(j)+(needsReview(j)?' ≈':'');
+    const btn=actionButton($('planOverlay'),title,()=>{
+      const s=2**(city.getZoom()-18),point=city.project(ll,18);
+      const nearby=planMarks.filter(m=>Math.abs(m.pos.x-point.x)*s<92&&Math.abs(m.pos.y-point.y)*s<32).flatMap(m=>m.items);
+      if(nearby.length<2)return nearPanel(j);
+      const p=panel('Ordens neste ponto');
+      for(const v of nearby)feed(p,(v.i+1)+'. '+tripKind(v.j)+' · '+v.j.client,addressOf(v.j)||'Ponto GPS',()=>nearPanel(v.j),'pin')
+    },'planPin '+j.type);
+    btn.title=title+' · '+j.client;
+    planMarks.push({ll,pos:city.project(ll,18),btn,items})
+  })
+}
+function showStops(sx,sy){
+  for(const m of planMarks){m.btn.style.left=sx(m.pos.x)+'px';m.btn.style.top=sy(m.pos.y)+'px'}
+}
+$('planToggle').onclick=()=>{plotJobs=!plotJobs;renderMap(true)};
+$('mapSuggest').onclick=$('planQueue').onclick=()=>routePlan();
+$('openPeople').onclick=()=>clients7();
+setInterval(()=>{
+  if(document.hidden||!loggedIn()||!admin())return;
+  if(view==='home'||$('orderModal').open){roadList();loadFleet()}
+},9000);
+setInterval(()=>{if(loggedIn()&&view==='home'&&admin()&&!document.hidden)renderHome()},60000)
+
+let photoDraft=null,converting=false,shotGen=0;
+async function preparePhoto(file){
+  if(!file||file.size>30000000)throw Error('Escolha uma foto de até 30 MB.');
+  const img=await createImageBitmap(file);
+  try{
+    const canvas=document.createElement('canvas');
+    let ratio=Math.min(1,1400/Math.max(img.width,img.height));
+    for(let i=0;i<4;i++){
+      canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));
+      const c=canvas.getContext('2d',{alpha:false});
+      c.drawImage(img,0,0,canvas.width,canvas.height);
+      const jpeg=canvas.toDataURL('image/jpeg',.77);
+      if(jpeg.length<735000)return jpeg;
+      ratio*=.76
+    }
+    throw Error('Use uma foto menor.')
+  }finally{img.close()}
+}
+function initPhoto(prefix,active=true){
+  const box=$(prefix+'Camera');
+  box.hidden=!active;box.replaceChildren();photoDraft=null;converting=false;shotGen++;
+  if(!active)return;
+  const picker=make7(box,'input','');picker.type='file';picker.accept='image/*';picker.setAttribute('capture','environment');picker.hidden=true;
+  const file=make7(box,'input','');file.type='file';file.accept='image/*';file.hidden=true;
+  actionButton(box,'Fotografar comprovante',()=>{picker.value='';picker.click()},'proofStart','photo');
+  const gallery=actionButton(box,'Escolher foto',()=>{file.value='';file.click()},'textAction');
+  const status=make7(box,'small','','Opcional. Ao anexar, o app registra a hora e solicita a posição atual. Evite fotografar pessoas e documentos.');
+  const img=make7(box,'img','');img.alt='Prévia do comprovante';img.hidden=true;
+  const remove=actionButton(box,'Remover foto',()=>initPhoto(prefix),'textAction bad');remove.hidden=true;
+  const changed=async e=>{
+    if(!e.target.files.length)return;
+    const gen=++shotGen,taken=Date.now();
+    converting=true;photoDraft=null;img.hidden=remove.hidden=true;
+    status.textContent='Preparando foto…';
+    const gps=readGps(true);
+    try{
+      const jpeg=await preparePhoto(e.target.files[0]);if(gen!==shotGen)return;
+      photoDraft={image:jpeg.split(',')[1],taken};
+      img.src=jpeg;img.hidden=remove.hidden=false;
+      status.textContent='Foto pronta. Aguardando GPS…';
+      const point=await gps;
+      if(gen!==shotGen)return;
+      if(point.ll){
+        photoDraft.ll=point.ll;photoDraft.accuracy=point.accuracy;status.textContent='Posição registrada · '+timeString(taken)+(point.accuracy?' · ± '+point.accuracy+' m':'');
+      }else status.textContent='Sem GPS. A foto será salva com o horário e o endereço do serviço.'
+    }catch(err){
+      if(gen===shotGen)status.textContent='Não foi possível preparar a foto. Escolha outra imagem.'
+    }finally{if(gen===shotGen)converting=false}
+  };
+  file.onchange=picker.onchange=changed
+}
+async function showProof(id){
+  const body=$('proofBody');
+  body.innerHTML='<p>Carregando…</p>';body.dataset.id=id;openModal('receipt');
+  try{
+    const {record:r,image}=await call({action:'proof',id});
+    if(body.dataset.id!==id||!$('receipt').open)return;
+    body.innerHTML='<h2>'+tripKind(r)+' · Caixa '+num(r.box)+(r.replacement?' / '+num(r.replacement):'')+'</h2>'+
+      field('Responsável',r.driver)+field('Serviço',osTime(r.at))+field('Cliente',r.client)+field('Endereço',r.address||'Ponto no mapa');
+    if(image){
+      const pic=make7(body,'img','');pic.alt='Comprovante do serviço';pic.src='data:image/jpeg;base64,'+image;
+      make7(body,'p','','Foto anexada em '+osTime(r.taken)+(r.ll?' · GPS '+r.ll.map(v=>v.toFixed(6)).join(', ')+(r.precision?' · ± '+r.precision+' m':''):' · Sem sinal de GPS'));
+      if(r.ll){
+        const a=make7(body,'a','secondary','Abrir posição no Waze');a.rel='noreferrer noopener';a.target='_blank';a.href='https://waze.com/ul?ll='+encodeURIComponent(r.ll.join(','))
+      }
+    }else make7(body,'p','','Sem foto anexada.')
+  }catch(e){if(e.status===401)return signOut(e.message);body.textContent=e.message}
+}
+$('receipt').addEventListener('close',()=>{$('proofBody').replaceChildren();delete $('proofBody').dataset.id});
+function detailButtons(b){
+  const el=$('extraBox');el.replaceChildren();
+  if(admin())actionButton(el,'Histórico',()=>{$('detailModal').close();timeline(b.n)},'','report');
+  if(b.status!=='free'){
+    actionButton(el,'WhatsApp',()=>message7(b,admin()&&daysFor(b)>=PRAZO?'due':'delivered'),'','chat');
+    if(admin()&&!state.orders.some(j=>j.box===b.n))actionButton(el,'Criar troca',()=>{
+      $('detailModal').close();editOrder();$('oType').value='swap';$('oPick').value=b.n;$('oType').onchange()
+    },'','sync')
+  }
+}
+async function timeline(n){
+  if(!admin())return;
+  const b=state.boxes.find(b=>b.n===n);
+  const pay=state.history.filter(p=>p.box===n).slice().reverse();
+  const known=pay.filter(p=>p.deliveredAt&&p.collectedAt);
+  const tally=known.reduce((s,p)=>s+Math.max(0,p.collectedAt-Date.parse(p.deliveredAt)),0)+(b?.deliveredAt?Math.max(0,Date.now()-Date.parse(b.deliveredAt)):0);
+  const periods=known.map(p=>[Date.parse(p.deliveredAt),p.collectedAt]).sort((x,y)=>x[0]-y[0]);
+  if(b?.deliveredAt)periods.push([Date.parse(b.deliveredAt),Date.now()]);
+  let idle=b?.status==='free'&&b.availableSince?Math.max(0,Date.now()-b.availableSince):0;
+  for(let i=1;i<periods.length;i++)idle+=Math.max(0,periods[i][0]-periods[i-1][1]);
+  const span=t=>t>=dayMS?(t/dayMS).toLocaleString('pt-BR',{maximumFractionDigits:1})+' d':t>=3600000?Math.floor(t/3600000)+' h':Math.floor(t/60000)+' min';
+  const p=panel('Histórico · Caixa '+num(n));
+  make7(p,'div','fitTags','<span><b>'+money(total7(pay))+'</b>Faturado</span><span><b>'+money(total7(pay.filter(x=>x.method!=='pending')))+'</b>Recebido</span><span><b>'+span(tally)+'</b>Em uso</span><span><b>'+(periods.length||b?.availableSince?span(idle):'—')+'</b>Tempo livre</span>');
+  make7(p,'p','','Os tempos usam somente períodos com datas conhecidas, a partir da primeira locação registrada.');
+  if(b?.deliveredAt)make7(p,'div','serviceTile','<b>'+esc(b.client)+' · em aberto</b><small>Desde '+osTime(b.deliveredAt)+'</small>');
+  make7(p,'h3','','Comprovantes e movimentação');
+  const list=make7(p,'div','');
+  list.textContent='Carregando…';
+  make7(p,'h3','','Locações encerradas · '+pay.length);
+  for(const x of pay){
+    const row=make7(p,'div','serviceTile','<b>'+esc(x.client)+' · '+money(x.value)+'</b><small>'+esc(x.date)+' · '+payLabel(x.method)+'</small>');
+    if(x.address)make7(row,'small','',esc(x.address));
+    if(x.days)make7(row,'small','',duration(x.days)+' de locação');
+    if(x.method==='pending')actionButton(row,'Cobrar por WhatsApp',()=>message7(x,'payment'),'textAction')
+  }
+  try{
+    const {events}=await call({action:'timeline',n});list.replaceChildren();
+    for(const r of events)feed(list,tripKind(r)+' · '+r.driver,osTime(r.at)+(r.replacement?' · '+num(r.box)+' por '+num(r.replacement):'')+(r.photo?' · Com foto':''),()=>showProof(r.id),r.photo?'photo':'truck');
+    if(!events.length)list.textContent='Sem comprovantes até agora.'
+  }catch(e){if(e.status===401)return signOut(e.message);list.textContent=e.message}
+}
+function setupCollect(j){
+  const swap=j?.type==='swap';
+  $('swapFields').hidden=!swap;
+  if(swap)$('collectInfo').querySelector('p')?.remove();
+  $('collectTitle').textContent=swap?'Troca de caixas':'Recolher caixa';
+  $('confirmCollect').textContent=swap?'Confirmar troca':'Confirmar recolhimento';
+  $('replacement').replaceChildren(new Option('Escolha a nova caixa',''),...state.boxes.filter(b=>b.status==='free'&&!reserved7(b.n)).map(b=>new Option('Caixa '+num(b.n)+(b.bairro?' · '+b.bairro:''),b.n)));
+  $('swapNote').textContent=$('replacement').options.length===1?'Nenhuma caixa livre no momento.':'A antiga ficará livre e a nova iniciará outra locação neste endereço.'+(admin()?' O pagamento abaixo se refere à caixa antiga.':'');
+  initPhoto('pickup')
+}
+function confirmCollection(){
+  if((admin()&&!selectedPay)||!selected||selected.status==='free')return;
+  if(converting)return displayError('Aguarde a preparação do comprovante.');
+  const swap=currentOrder?.type==='swap',replacement=swap?Number($('replacement').value):undefined;
+  if(swap&&!replacement)return displayError('Selecione a nova caixa.');
+  const value=valueFor(selected),box=selected.n,order=currentOrder?.id;
+  write(swap?'swap':'collect',{n:box,order,replacement,method:admin()?selectedPay:undefined},res=>{
+    $('collectModal').close();
+    if(order){historic=false;show('orders')}
+    const description=swap?'Caixa '+num(box)+' trocada pela '+num(replacement):'Caixa '+num(box)+' recolhida';
+    $('successBox').innerHTML='<div class="free"><span class="mark">'+icon('free')+'</span></div><h2>'+description+'</h2>'+
+      (res.offline?'<p>Guardado neste aparelho. Aguardando sincronização.</p>':admin()?'<p>'+payLabel(selectedPay)+' · '+money(value)+'</p>':'<p>'+(swap?'Nova locação iniciada.':'Caixa disponível para a próxima entrega.')+'</p>');
+    openModal('successModal');selected=null
+  })
 }
 
 boot();
