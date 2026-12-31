@@ -1,0 +1,8 @@
+<resources>
+    <style name="Tele" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101b2b</item>
+        <item name="android:statusBarColor">#101b2b</item>
+        <item name="android:navigationBarColor">#101b2b</item>
+        <item name="android:colorAccent">#35b688</item>
+    </style>
+</resources>

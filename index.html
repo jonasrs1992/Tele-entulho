@@ -1229,13 +1229,18 @@ body.locked #gpsBar,#mapView.picking #tripDetails,#mapView.picking #rideLayer,#m
 #gpsJump small{font-size:12px;color:var(--bright);font-weight:550;line-height:1.4}
 .locPulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--live,#4eb2ff);box-shadow:0 0 0 4px color-mix(in srgb,var(--live,#4eb2ff) 16%,transparent);flex:none}
 #gpsBar.problem .locPulse{--live:var(--gold)}
-#gpsOff{padding:9px 10px;min-height:42px;font-size:13px;color:var(--red);border:1px solid var(--line);border-radius:12px;flex:none}
+#gpsOrder{padding:9px 12px;min-height:42px;font-size:13px;color:var(--action);border:1px solid var(--line);border-radius:12px;flex:none}
 #shareDialog .tripIntro{padding:13px;display:flex;align-items:center;gap:10px;background:var(--inset);border-radius:13px;overflow-wrap:anywhere}
 .tripIntro>.icon{width:28px;height:28px;color:var(--sky)}
 .tripIntro b,.tripIntro small{display:block}
 .tripIntro small{color:var(--bright);font-size:13px;margin-top:3px}
 #shareDialog p{font-size:14px;color:var(--bright);line-height:1.55}
-#shareDialog #shareSwitch{color:var(--action)}
+.apkLink{display:block;padding:12px 14px;background:var(--inset);border-radius:13px;color:var(--action);text-decoration:underline;font-size:14px;line-height:1.45;text-align:center;margin:10px 0 14px;font-weight:700}
+.apkLink[hidden],.gpsRule[hidden]{display:none}
+#shareDialog #gpsHint,.gpsRule{font-size:13px;line-height:1.5;color:var(--muted)}
+.gpsRule{padding:10px 12px;background:var(--inset);border-radius:12px;margin:12px 0 0}
+#shareDialog .dialogError{margin:12px 0}
+#shareDialog button:disabled{opacity:.7}
 #shareDialog .check{font-size:14px;line-height:1.45;margin:4px 0 16px}
 #shareDialog .primary+.secondary{margin-top:10px}
 #tripStrip{display:flex;overflow-x:auto;overscroll-behavior-x:contain;gap:9px;padding:1px 0 10px;scrollbar-width:thin}
@@ -1277,7 +1282,7 @@ body:has(#gpsBar:not([hidden])) #mapView.withTrips:not(.picking) #mapFrame{heigh
 .rideBtns .secondary{color:var(--sky)}
 #routeDestination .waze{padding:10px}
 #tripDetails{padding-bottom:6px}
-@media(max-width:360px){#pathLegend{gap:9px;font-size:11px}.tripTab b{font-size:13px}.tripTab{padding:8px}#gpsOff{font-size:12px}#gpsJump b{font-size:13px}#gpsJump small{font-size:11px}.rideBtns button,#routeOps button{font-size:13px}}
+@media(max-width:360px){#pathLegend{gap:9px;font-size:11px}.tripTab b{font-size:13px}.tripTab{padding:8px}#gpsOrder{font-size:12px}#gpsJump b{font-size:13px}#gpsJump small{font-size:11px}.rideBtns button,#routeOps button{font-size:13px}}
 </style>
 <style>
 #homeView{max-width:960px;margin:auto}
@@ -1486,7 +1491,7 @@ body.locked #waitStrip,body.admin #waitStrip,body.admin .driverOnly{display:none
 <div id="gpsBar" hidden>
  <div class="shell line">
   <button id="gpsJump"><span class="locPulse"></span><span><b id="gpsBarTitle"></b><small id="gpsBarText"></small></span></button>
-  <button id="gpsOff">Parar GPS</button>
+  <button id="gpsOrder">Ver OS</button>
  </div>
 </div>
 <div id="warning" role="status" hidden></div>
@@ -1769,14 +1774,14 @@ body.locked #waitStrip,body.admin #waitStrip,body.admin .driverOnly{display:none
  <div id="localTasks"></div>
 </dialog>
 <dialog id="shareDialog" aria-labelledby="shareTitle">
- <div class="line head"><h2 id="shareTitle">Compartilhar percurso?</h2><button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <div class="line head"><h2 id="shareTitle">GPS obrigatório</h2><button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
  <div class="tripIntro"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><div><b id="shareJob"></b><small id="shareWhere"></small></div></div>
- <p>Com o GPS ligado, você e a administração verão sua posição e o caminho percorrido nesta ordem. Você pode parar quando quiser. O trajeto é apagado ao parar, concluir, liberar ou cancelar o serviço.</p>
- <p>Para atualizar a posição, mantenha o Tele Entulho visível com a tela ligada. Abrir o Waze em tela cheia pode pausar o GPS.</p>
- <p id="shareSwitch" hidden>O GPS da ordem anterior será desligado.</p>
+ <p>Ao iniciar, você e a administração verão sua localização e seu percurso durante esta ordem. O compartilhamento termina ao concluir, liberar ou cancelar o serviço.</p>
+ <p id="gpsHint"></p>
+ <a id="getAndroid" class="apkLink" href="./Tele-Entulho-Android.apk" download>Baixar aplicativo para Android</a>
  <label class="check" id="awakeChoice" hidden><input type="checkbox" id="awakeCheck">Manter a tela ligada com o GPS ativo</label>
  <button class="primary" id="startGps"><svg class="icon" aria-hidden="true"><use href="#i-crosshair"/></svg><span>Iniciar com GPS</span></button>
- <button class="secondary" id="startPlain">Iniciar sem GPS</button>
+
 </dialog>
 <dialog id="orderModal" aria-labelledby="orderHeading">
  <div class="line head"><h2 id="orderHeading">Nova ordem de serviço</h2><button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -1829,7 +1834,10 @@ body.locked #waitStrip,body.admin #waitStrip,body.admin .driverOnly{display:none
   <button class="x" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
  </div>
  <button class="primary" id="installNow" hidden>Instalar agora</button>
- <h3>No Android</h3>
+ <h3>Motorista no Android</h3>
+ <p>Para enviar a localização com o Waze aberto ou a tela bloqueada, instale o aplicativo e entre com seu usuário.</p>
+ <a class="apkLink" href="./Tele-Entulho-Android.apk" download>Baixar Tele Entulho para Android</a>
+ <h3>Atalho do navegador</h3>
  <ol>
   <li>Abra esta página no <b>Google Chrome</b>. Se estiver no ChatGPT ou no WhatsApp, copie o link e cole no Chrome.</li>
   <li>Toque nos <b>três pontos (⋮)</b> e escolha <b>Instalar e criar atalho</b> ou <b>Adicionar à tela inicial</b>.</li>
@@ -1871,6 +1879,7 @@ body.locked #waitStrip,body.admin #waitStrip,body.admin .driverOnly{display:none
    <label class="wide"><span id="deliveryBairroLabel">Bairro em Sapiranga</span><select id="bairro" required><option value="">Selecione o bairro</option><option value="Amaral Ribeiro">Amaral Ribeiro</option><option value="Centenário">Centenário</option><option value="Centro">Centro</option><option value="Fazenda Leão">Fazenda Leão</option><option value="Ferrabraz">Ferrabraz</option><option value="Floresta">Floresta</option><option value="Horizonte">Horizonte</option><option value="Industrial">Industrial</option><option value="Itapema">Itapema</option><option value="Oeste">Oeste</option><option value="Quatro Colônias">Quatro Colônias</option><option value="Santa Fé">Santa Fé</option><option value="São Jacó">São Jacó</option><option value="Sete de Setembro">Sete de Setembro</option><option value="São Luiz">São Luiz</option><option value="Vila Irma">Vila Irma</option><option value="Vila Nova">Vila Nova</option><option value="Voo Livre">Voo Livre</option></select></label>
   </div>
   <div id="deliveryCamera" class="proofSection"></div>
+  <p id="deliveryRule" class="gpsRule" role="status" hidden>GPS obrigatório. Vamos conferir sua posição ao confirmar o serviço.</p>
   <div class="actions"><button class="primary" id="saveDelivery">Salvar entrega</button></div>
  </form>
 </dialog>
@@ -1893,6 +1902,7 @@ body.locked #waitStrip,body.admin #waitStrip,body.admin .driverOnly{display:none
  <div id="collectInfo"></div>
  <div id="swapFields" hidden><label>Caixa livre que vai ficar na obra<select id="replacement"></select></label><p id="swapNote"></p></div>
  <div id="pickupCamera" class="proofSection"></div>
+  <p id="pickupRule" class="gpsRule" role="status" hidden>GPS obrigatório. Vamos conferir sua posição ao confirmar o serviço.</p>
  <h3>Forma de pagamento</h3>
  <div class="methods">
   <button data-pay="cash"><svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg>Dinheiro</button>
@@ -2159,6 +2169,10 @@ async function write(action,fields={},done){
   const modal=document.querySelector('dialog[open]');
   modal?.classList.add('saving');
   try{
+    if(!admin()&&(saveService||action==='deliver'&&!fields.edit)){
+      fields=await verifyEnd(fields,modal);
+      if(seq!==seqRequest||leaving)return
+    }
     if(saveService&&!admin()&&!navigator.onLine)return await saveLocal7(action,fields,done);
     const data=await call({action,...fields,rev:state.rev});
     if(seq!==seqRequest)return;
@@ -2524,6 +2538,7 @@ function actionButton(scope,caption,handler,css='',symbol=''){
   scope.append(b);return b
 }
 function fulfill(j){
+  if(!admin()&&(!j.by||tracker?.order!==j.id))return askShare(j,!j.by);
   if(j.type==='pickup'||j.type==='swap'){
     selected=state.boxes.find(b=>b.n===j.box);
     if(!selected||selected.status==='free')return toast('Esta caixa já foi recolhida.');
@@ -2577,7 +2592,7 @@ function renderOrders(){
         const ops=document.createElement('div');ops.className='workLinks';el.append(ops);
         if(j.by)actionButton(ops,'Liberar',()=>write('release',{order:j.id}),'secondary');
         actionButton(ops,j.by?(j.type==='swap'?'Confirmar troca':pickup?'Confirmar recolhimento':'Registrar entrega'):'Iniciar serviço',()=>{
-          if(j.by||!navigator.onLine||$('syncNow').classList.contains('offline'))fulfill(j);else askShare(j,true)
+          fulfill(j)
         },i===0||j.by?'primary':'secondary','truck')
       }
     }
@@ -2853,6 +2868,7 @@ function openDelivery(b=null,edit=false,order=null){
   deliveryPin=(edit||order)&&validPin(b.mapPin)?{ll:b.mapPin.slice(),accuracy:b.gpsAccuracy}:null;
   displayDeliveryLocation();
   autoDelivery();
+  $('deliveryRule').hidden=admin()||edit;
   initPhoto('delivery',!edit);
   openModal('deliveryModal')
 }
@@ -2867,10 +2883,10 @@ $('deliveryForm').onsubmit=e=>{
   const [client,phone,street,number,bairro]=['name','phone','street','number','bairro'].map(k=>$(k).value.trim());
   const n=Number($('boxNumber').value),order=currentOrder?.id;
   write('deliver',{order,n,edit:editing,empty,client,phone,street,number,bairro,mapPin:deliveryPin?.ll,gpsAccuracy:deliveryPin?.accuracy,
-    payment:admin()?$('deliveryPayment').value:undefined},()=>{
+    payment:admin()?$('deliveryPayment').value:undefined},res=>{
     $('deliveryModal').close();
     if(order){
-      historic=false;show('orders');toast('Entrega concluída · Caixa '+num(n))
+      historic=false;show('orders');toast(res.offline?'Entrega salva. Aguardando sincronização.':'Entrega concluída · Caixa '+num(n))
     }else{
       show('boxes');if(!document.querySelector('[data-box="'+n+'"]'))clearFilters();
       toast(editing?'Entrega atualizada':'Caixa '+num(n)+' salva')
@@ -2880,10 +2896,13 @@ $('deliveryForm').onsubmit=e=>{
 $('collect').onclick=()=>{
   const job=state.orders.find(o=>o.type!=='delivery'&&o.box===selected?.n);
   if(job&&!admin()&&job.by&&job.by!==state.me.id)return displayError('Outro motorista está atendendo esta caixa.');
-  $('detailModal').close();beginCollect(job||null)
+  $('detailModal').close();
+  if(job&&!admin())return fulfill(job);
+  beginCollect(job||null)
 };
 function beginCollect(j=null){
   if(!selected||selected.status==='free')return;
+  $('pickupRule').hidden=admin();
   currentOrder=j;selectedPay=null;$('confirmCollect').disabled=admin();
   all('[data-pay]').forEach(btn=>chosen(btn,false));
   $('collectInfo').innerHTML=(j?badge(j.seq)+' · ':'')+'Caixa '+esc(num(selected.n))+' · '+esc(selected.client)+
@@ -3354,22 +3373,27 @@ async function endPin(commit=false){
 }
 $('cancelPin').onclick=()=>endPin(false);
 $('savePin').onclick=()=>endPin(true);
-function readGps(anywhere=false){
+function readGps(anywhere=false,strict=false){
+  if(backgroundGps)return locate8().then(p=>{
+    if(!Array.isArray(p))return {error:p};
+    const ll=p.slice(0,2);
+    return !anywhere&&!validPin(ll)?{error:'Local fora da área do mapa de Sapiranga.'}:{ll,accuracy:p[2]}
+  });
   return new Promise(resolve=>{
     const fail=err=>resolve({error:err?.code===1?'Permita o acesso à localização nas configurações do navegador.':
       err?.code===3?'O GPS demorou para responder. Tente novamente.':'GPS indisponível. Verifique se a localização do celular está ativada.'});
     try{
       if(!window.isSecureContext||!navigator.geolocation){fail();return}
-      const accept=({coords})=>{
+      const accept=({coords,timestamp})=>{
         const ll=[coords.latitude,coords.longitude];
         if(!ll.every(Number.isFinite)){fail();return}
         if(!anywhere&&!validPin(ll)){resolve({error:'Local fora da área do mapa de Sapiranga.'});return}
         const accuracy=Number.isFinite(coords.accuracy)?Math.max(1,Math.round(coords.accuracy)):null;
-        resolve({ll,accuracy})
+        resolve({ll,accuracy:strict?coords.accuracy:accuracy,timestamp})
       };
       const t=tracker;
       if(!t||t.paused)return navigator.geolocation.getCurrentPosition(accept,fail,gpsOptions);
-      if(t.location&&Date.now()-t.received<5000)return accept(t.location);
+      if(!strict&&t.location&&Date.now()-t.received<5000)return accept(t.location);
       let done=false;
       const finish=fn=>{if(!done){done=true;window.removeEventListener('tele-position',onPosition);clearTimeout(limit);fn()}};
       const onPosition=()=>{if(tracker===t&&t.location)finish(()=>accept(t.location))};
@@ -3403,7 +3427,7 @@ setInterval(checkStatuses,30000);
 document.addEventListener('visibilitychange',checkStatuses);
 window.addEventListener('pageshow',checkStatuses);
 
-// A GPS session belongs to a single device and a single assignment. No positions are stored on disk.
+// A GPS session belongs to a single device and a single assignment.
 let tracker=null,selectedTrip='',following='',fitPending='',tripRevision=0,trackRead=false,lastRead=0;
 let tracks=new Map(),gpsClock=0,linkLost=false,tripFitAll=false;
 const runningJobs=()=>state.orders.filter(j=>j.by&&(admin()||j.by===state.me.id));
@@ -3415,7 +3439,7 @@ const trackKey=SESSION+'-gps';
 function saveTrip(t){
   try{
     if(!t)sessionStorage.removeItem(trackKey);
-    else sessionStorage.setItem(trackKey,JSON.stringify({owner:state.me.id,order:t.order,run:t.run,link:t.link,awake:t.awake}))
+    else sessionStorage.setItem(trackKey,JSON.stringify({owner:state.me.id,order:t.order,run:t.run,link:t.link,receipt:t.receipt,awake:t.awake}))
   }catch{}
 }
 function reconcileTrips(orders,initial=false){
@@ -3423,42 +3447,155 @@ function reconcileTrips(orders,initial=false){
   for(const [id,r] of tracks){
     if(!orders.some(j=>j.id===id&&j.by===r.owner&&assignment(j)===r.run))tracks.delete(id)
   }
+  if(initial&&admin()&&backgroundGps){
+    const prior=tripStatus();
+    if(prior.link)backgroundGps.end(prior.link)
+  }
   if(initial&&!admin()){
     let t;
     try{t=JSON.parse(sessionStorage.getItem(trackKey))}catch{}
-    if(t&&t.owner===state.me.id&&t.link&&myJob(t,orders)){
+    if(backgroundGps){
+      t=tripStatus();
+      if(t.link&&(t.owner!==state.me.id||!myJob(t,orders)))backgroundGps.end(t.link)
+    }
+    if(t&&t.owner===state.me.id&&t.link&&myJob(t,orders)&&!pendingOrder7(myJob(t,orders))){
       tracker={...t,paused:true,queue:[],split:true};
       gpsLabel('Verificando o serviço…');
       resumeGps(tracker)
     }else saveTrip(null)
   }
 }
+// A route starts with a fresh fix. Android continues with a visible location service.
+// Only an in-flight, encrypted offline confirmation may keep a single fix until upload.
+const backgroundGps=window.TeleAndroid;
+const fixes8=new Map();
+window.teleFix=(key,value)=>fixes8.get(key)?.(value);
+function locate8(trip=false){
+  return new Promise(resolve=>{
+    const key=crypto.randomUUID();
+    const done=value=>{clearTimeout(timer);fixes8.delete(key);resolve(value)};
+    const timer=setTimeout(()=>done('O GPS demorou para responder. Confira as permissões e tente novamente.'),45000);
+    try{
+      if(backgroundGps){
+        fixes8.set(key,done);
+        backgroundGps.locate(key,trip)
+      }else if(navigator.geolocation&&window.isSecureContext){
+        readGps(true,true).then(r=>done(r.error||[...r.ll,r.accuracy,r.timestamp]),()=>done('Ative a localização precisa para continuar.'))
+      }else done('Este aparelho não oferece localização. Confira o GPS.')
+    }catch{done('Não foi possível verificar o GPS. Tente novamente.')}
+  })
+}
+function tripStatus(){
+  try{return JSON.parse(backgroundGps.status())}catch{return {}}
+}
+async function mustLocate(trip){
+  const p=await locate8(trip);
+  if(!Array.isArray(p))throw Error(p||'Ative o GPS para continuar.');
+  const [a,b,r,at]=p;
+  if(p.length!==4||!p.every(Number.isFinite)||Math.abs(a)>=85||Math.abs(b)>180||r<=0||r>120||Math.abs(Date.now()-at)>20000)
+    throw Error('GPS sem precisão suficiente. Aguarde um sinal recente de até 120 m e tente novamente.');
+  if(backgroundGps&&!backgroundGps.ready(trip))throw Error('Confira a localização precisa e as notificações e tente novamente.');
+  if(document.hidden)throw Error('Volte ao app para confirmar com GPS.');
+  return p
+}
+async function verifyEnd(fields,modal){
+  const t=tracker;
+  const errors=modal?.querySelector('.dialogError');errors?.remove();
+  const label=modal?.querySelector('.gpsRule');
+  const prev=label?.textContent;
+  if(label)label.textContent='Conferindo a localização atual…';
+  try{
+    const position=await mustLocate(!!fields.order);
+    if(modal&&!modal.open||leaving)throw Error('Confirmação cancelada.');
+    const result={...fields,at:Date.now(),position};
+    if(fields.order){
+      if(!t||t!==tracker||t.order!==fields.order||!t.link||!myJob(t)||
+          backgroundGps&&tripStatus().link!==t.link)
+        throw Error('Volte à ordem e toque em Ativar GPS antes de concluir.');
+      Object.assign(result,{link:t.link,run:t.run,receipt:t.receipt})
+    }
+    return result
+  }finally{if(label)label.textContent=prev}
+}
+function refreshNative(t){
+  const status=tripStatus();
+  if(status.link!==t.link){
+    if(Date.now()<(t.beginUntil||0))return;
+    return stopGps(false,'GPS interrompido. Abra a ordem e toque em Ativar GPS para continuar.')
+  }
+  t.paused=false;
+  const ok=status.lastOk;
+  const stale=!ok||Date.now()-ok>45000;
+  gpsLabel(status.problem?status.message:stale?'Aguardando um novo sinal…':'Compartilhando · '+timeString(ok),status.problem||stale)
+}
 function askShare(j,start){
+  if(start&&state.orders.some(v=>v.by===state.me.id&&v.id!==j.id&&!pendingOrder7(v)))
+    return toast('Conclua ou libere o serviço em andamento antes de iniciar outro.');
+  if(start&&!navigator.onLine)return toast('Conecte-se à internet para iniciar a ordem no mapa.');
+  if(tracker&&tracker.order!==j.id)return toast('Conclua ou libere a ordem em andamento.');
   $('shareJob').textContent=tripKind(j)+' · '+badge(j.seq)+' · '+j.client;
   $('shareWhere').textContent=addressOf(j)||'Ponto marcado no mapa';
-  $('shareSwitch').hidden=!tracker||tracker.order===j.id;
-  $('shareSwitch').textContent='O GPS da ordem anterior será desligado ao iniciar este serviço.';
-  $('awakeChoice').hidden=!navigator.wakeLock;
+  $('gpsHint').textContent=backgroundGps?
+    'Permita a localização precisa e as notificações. O trajeto continua com o Waze aberto ou a tela bloqueada. Toque na notificação para voltar.':
+    'Mantenha esta tela visível. Para continuar com o Waze aberto ou a tela bloqueada, use o aplicativo para Android.';
+  $('getAndroid').hidden=!!backgroundGps;
+  $('awakeChoice').hidden=!!backgroundGps||!navigator.wakeLock;
   $('awakeCheck').checked=false;
-  $('startGps').querySelector('span').textContent=start?'Iniciar com GPS':'Ativar GPS';
-  $('startPlain').textContent=start?'Iniciar sem GPS':'Voltar';
-  const proceed=share=>{
+  const dialog=$('shareDialog'),btn=$('startGps'),caption=btn.querySelector('span');
+  const label=start?'Iniciar com GPS':'Ativar GPS';
+  caption.textContent=label;btn.disabled=false;
+  const attempt=++gpsAttempt;
+  btn.onclick=async()=>{
+    if(inflight||btn.disabled)return;
+    btn.disabled=true;caption.textContent='Buscando sinal do GPS…';
+    dialog.querySelector('.dialogError')?.remove();
     const awake=$('awakeCheck').checked;
-    $('shareDialog').close();
-    const ready=()=>{
-      const current=state.orders.find(v=>v.id===j.id&&v.by===state.me.id);
-      if(!current)return;
-      if(tracker)stopGps(true);
-      if(share)beginGps(current,awake);
-      else toast(badge(j.seq)+' em andamento sem GPS')
-    };
-    if(start)write('start',{order:j.id},ready);
-    else if(share)ready()
+    try{
+      const position=await mustLocate(true);
+      if(attempt!==gpsAttempt||!dialog.open||leaving)return;
+      caption.textContent='Confirmando serviço…';
+      const accept=grant=>{
+        if(dialog.open)dialog.close();
+        const current=state.orders.find(v=>v.id===j.id&&v.by===state.me.id);
+        if(!current||!grant?.link)return toast('Atualize a ordem e tente novamente.');
+        beginGps(current,awake,grant,start)
+      };
+      if(start)await write('start',{order:j.id,position},data=>accept(data.gpsGrant));
+      else{
+        const grant=await call({action:'routeBegin',order:j.id,run:assignment(j),position});
+        if(attempt===gpsAttempt&&dialog.open&&!leaving)accept(grant)
+      }
+    }catch(e){
+      if(e.status===401)return signOut(e.message);
+      if(attempt===gpsAttempt&&dialog.open)displayError(e.message)
+    }finally{
+      if(attempt===gpsAttempt){btn.disabled=false;caption.textContent=label}
+    }
   };
-  $('startGps').onclick=()=>proceed(true);
-  $('startPlain').onclick=()=>proceed(false);
   openModal('shareDialog')
 }
+let gpsAttempt=0;
+function beginGps(j,awake,grant,start){
+  const t=tracker={order:j.id,run:assignment(j),link:grant.link,receipt:grant.receipt,awake,paused:true,queue:[],split:false};
+  tracks.delete(j.id);tripRevision++;
+  if(backgroundGps){
+    const data={owner:state.me.id,order:t.order,run:t.run,link:t.link,receipt:t.receipt,seq:j.seq};
+    t.beginUntil=Date.now()+4000;
+    let activated=false;
+    try{activated=backgroundGps.begin(JSON.stringify(data))}catch{}
+    if(!activated){
+      stopGps(true,'Não foi possível ativar o GPS. Verifique as permissões e reative na ordem.');
+      if(start)setTimeout(()=>write('release',{order:j.id}),0);
+      return
+    }
+    t.paused=false
+  }
+  gpsLabel('Iniciando o compartilhamento…');
+  saveTrip(t);
+  openTrip(j.id);
+  if(!backgroundGps)resumeGps(t)
+}
+
 function gpsLabel(message,problem=false){
   const j=tracker&&myJob(tracker);
   $('gpsBar').hidden=!j;
@@ -3486,7 +3623,7 @@ async function dropServer(t){
     if(awaitingStop===t)awaitingStop=null
   }catch(e){
     if(e.status===401){awaitingStop=null;return signOut(e.message)}
-    if(!leaving&&awaitingStop===t&&!t.warned){t.warned=true;toast('GPS desligado. O último sinal pode ficar visível até a reconexão.')}
+    if(!leaving&&awaitingStop===t&&!t.warned){t.warned=true;toast('Envio encerrado. O último sinal pode ficar visível até a reconexão.')}
   }finally{t.retrying=false;lastRead=0}
 }
 function stopGps(remove=true,note=''){
@@ -3494,6 +3631,7 @@ function stopGps(remove=true,note=''){
   tracker=null;
   saveTrip(null);$('gpsBar').hidden=true;
   if(!t)return;
+  if(backgroundGps&&t.link)backgroundGps.end(t.link);
   pauseGps(t);tracks.delete(t.order);tripRevision++;
   if(following===t.order)following='';
   if(remove&&t.link)dropServer(t);
@@ -3503,25 +3641,8 @@ function stopGps(remove=true,note=''){
     if(note)toast(note)
   }
 }
-$('gpsOff').onclick=()=>stopGps(true,'GPS desligado. A ordem continua em andamento.');
+$('gpsOrder').onclick=()=>{if(pinEdit)stopPinEdit();historic=false;show('orders');window.scrollTo(0,0)};
 $('gpsJump').onclick=()=>{if(tracker){if(pinEdit)stopPinEdit();openTrip(tracker.order)}};
-async function beginGps(j,awake){
-  if(!navigator.geolocation)return toast('GPS indisponível. A ordem continua em andamento.');
-  const t=tracker={order:j.id,run:assignment(j),awake,paused:true,queue:[],split:true};
-  tracks.delete(j.id);tripRevision++;
-  gpsLabel('Iniciando o compartilhamento…');
-  openTrip(j.id);
-  try{
-    const {link}=await requestTrip(t,'routeBegin');
-    t.link=link;
-    if(tracker!==t){dropServer(t);return}
-    saveTrip(t);
-    resumeGps(t)
-  }catch(e){
-    if(e.status===401)return signOut(e.message);
-    if(tracker===t)stopGps(false,'Não foi possível ativar o GPS. Confira a ordem e tente novamente.')
-  }
-}
 async function stayAwake(t){
   if(!t.awake||!navigator.wakeLock||t.lock)return;
   try{
@@ -3533,6 +3654,7 @@ async function stayAwake(t){
 const gpsOptions={enableHighAccuracy:true,maximumAge:0,timeout:15000};
 async function resumeGps(t){
   if(!t?.link||tracker!==t||!t.paused||t.checking||document.hidden||leaving)return;
+  if(backgroundGps)return refreshNative(t);
   t.checking=true;
   try{
     await requestTrip(t,'routeCheck');
@@ -3599,7 +3721,8 @@ function gpsTick(){
   if(leaving||!loggedIn()||document.hidden)return;
   const t=tracker;
   if(t?.link){
-    if(t.paused)resumeGps(t);
+    if(backgroundGps)refreshNative(t);
+    else if(t.paused)resumeGps(t);
     else if(Date.now()-Math.max(t.received||0,t.requested||0)>16000){
       t.requested=Date.now();
       navigator.geolocation.getCurrentPosition(t.fix,t.error,gpsOptions)
@@ -3613,10 +3736,10 @@ function gpsTick(){
 }
 setInterval(gpsTick,5000);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)pauseGps(tracker);
+  if(document.hidden&&!backgroundGps)pauseGps(tracker);
   else if(loggedIn()){lastRead=0;gpsTick()}
 });
-window.addEventListener('pagehide',()=>pauseGps(tracker));
+window.addEventListener('pagehide',()=>{if(!backgroundGps)pauseGps(tracker)});
 window.addEventListener('pageshow',e=>{if(e.persisted)gpsTick()});
 window.addEventListener('online',gpsTick);
 
@@ -3726,7 +3849,7 @@ function refreshTrips(){
     tab.classList.toggle('fresh',fresh);
     tab.querySelector('b').textContent=label;
     tab.querySelector('small').textContent=p?(fresh?'GPS ativo · ':'Último sinal · ')+driverTime(p)+' · ± '+p[2]+' m':
-      linkLost?'Sem conexão com a equipe':path||tracker?.order===j.id?'Aguardando sinal do GPS':'GPS não compartilhado';
+      linkLost?'Sem conexão com a equipe':path||tracker?.order===j.id?'Aguardando sinal do GPS':'Sem sinal de GPS';
     const graphic={color,isSelected};
     if(p){
       if(path.points.some(q=>q[0]<townBounds[0][0]||q[0]>townBounds[1][0]||q[1]<townBounds[0][1]||q[1]>townBounds[1][1]))outside=true;
@@ -3757,7 +3880,7 @@ function refreshTrips(){
       $('targetKey').hidden=!loc.ll;
       const notes=[];
       if(linkLost)notes.push('Sem conexão. A posição pode ter mudado.');
-      else if(!p)notes.push(path||tracker?.order===j.id?'Buscando o primeiro sinal do motorista.':'O motorista ainda não compartilhou o GPS.');
+      else if(!p)notes.push(path||tracker?.order===j.id?'Buscando o primeiro sinal do motorista.':'O motorista precisa ativar o GPS nesta ordem.');
       else if(!fresh)notes.push('Sem sinal recente. O marcador indica a última posição recebida.');
       else if(!path.points.some((v,n)=>n>0&&!v[4]))notes.push('O percurso aparecerá com o deslocamento.');
       else notes.push('O traço mostra o caminho percorrido com sinal de GPS.');
@@ -3937,7 +4060,7 @@ async function saveLocal7(action,fields,done){
   }
   const job=state.orders.find(j=>j.id===fields.order);
   const b=state.boxes.find(b=>b.n===fields.n);
-  const task={action,fields,expected:compare7(state,fields),client:fields.client||job?.client||b?.client,seq:job?.seq,site:addressOf(fields)||addressOf(job||b||{})};
+  const task={action,fields:{...fields,queued:true},expected:compare7(state,fields),client:fields.client||job?.client||b?.client,seq:job?.seq,site:addressOf(fields)||addressOf(job||b||{})};
   try{await saveTasks([...tasks7,task])}
   catch{displayError('Sem espaço para guardar o registro. Mantenha esta tela aberta e tente salvar com internet.');return false}
   if(tracker&&tracker.order===fields.order)stopGps(true);
@@ -4503,7 +4626,8 @@ setInterval(()=>{if(view==='boxes'&&!document.hidden&&!document.querySelector('d
   const fallback = document.getElementById('appLink');
   const standalone = window.matchMedia('(display-mode: standalone)');
   let pending = null;
-  let installed = false;
+  let installed = !!window.TeleAndroid;
+  if(installed)document.querySelectorAll('a.apkLink').forEach(a=>a.hidden=true);
   const refresh = () => {
     install.hidden = installed || standalone.matches || !!navigator.standalone;
     direct.hidden = !pending;
@@ -4553,7 +4677,7 @@ setInterval(()=>{if(view==='boxes'&&!document.hidden&&!document.querySelector('d
     fallback.hidden = true;
   });
   refresh();
-  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+  if (!window.TeleAndroid && 'serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'})
       .catch(error => console.warn('Não foi possível preparar o acesso offline.', error));
   }
