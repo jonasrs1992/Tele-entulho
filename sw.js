@@ -1,9 +1,10 @@
 // Only the static files in this GitHub Pages project belong to this app.
 const root = self.registration.scope;
 const prefix = 'tele-entulho:' + root + ':';
-const version = prefix + '8';
+const version = prefix + '9';
 const index = new URL('index.html', root).href;
-const resources = ['manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-adaptavel.png']
+const resources = ['manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-adaptavel.png',
+  'navegacao/rotas-9.js', 'navegacao/guia-9.js', 'navegacao/guia-9.css', 'navegacao/vias-9.json']
   .map(path => new URL(path, root).href);
 
 self.addEventListener('install', event => {

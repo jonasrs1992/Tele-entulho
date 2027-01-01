@@ -1408,6 +1408,7 @@ body.locked #waitStrip,body.admin #waitStrip,body.admin .driverOnly{display:none
 #deliveryDebt{font-weight:700;font-size:14px;color:var(--action)}
 #ordersView .jobFoot{font-size:14px}
 </style>
+<link rel="stylesheet" href="./navegacao/guia-9.css">
 </head>
 <body class="locked">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><path d="M3 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a4 4 0 0 1 0 7M18 14a5 5 0 0 1 3 5v2"/></symbol><symbol id="i-path" viewBox="0 0 24 24"><path d="M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 5h9a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h9m6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol><symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.2 7 1-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-1z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M3 21l1.4-4.7a9.4 9.4 0 1 1 3.3 3.3L3 21ZM8 10h8M8 14h5"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-5 9 5 15 0v10c-6 5-10-5-15 0"/></symbol><symbol id="i-jobs" viewBox="0 0 24 24"><rect x="5" y="4.5" width="15" height="17" rx="2.5"/><path d="M9 5V3.5A1.5 1.5 0 0 1 10.5 2h4A1.5 1.5 0 0 1 16 3.5V5M9 11h7M9 15.5h5"/></symbol>
@@ -1621,6 +1622,7 @@ body.locked #waitStrip,body.admin #waitStrip,body.admin .driverOnly{display:none
   </div>
  </div>
  <div class="adminOnly" id="mapPlanner" hidden><button class="quick" id="planToggle">Ver ordens</button><button id="mapSuggest" class="secondary">Sugerir rota</button></div>
+ <button type="button" id="startGuide" class="primary" hidden><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg>Navegar até o destino</button>
  <div id="tripStrip" hidden aria-label="Serviços em andamento"></div>
  <div id="editingPin" hidden>
   <div class="line"><h2 id="editPinTitle"></h2><button id="cancelPin" class="x" aria-label="Cancelar ajuste"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -3152,7 +3154,7 @@ function drawBaseMap(ctx,frame,position,z,preview){
   function fillPolys(rows,col){ctx.fillStyle=col;for(const f of rows)if(visible(f))ctx.fill(f.path)}
   baseLayers.districts.forEach((d,i)=>{if(visible(d)){ctx.fillStyle=colors[1+i%2];ctx.fill(d.path)}});
   fillPolys(baseLayers.built,colors[3]);fillPolys(baseLayers.green,colors[4]);fillPolys(baseLayers.water,colors[5]);
-  const roads=baseLayers.roads.map(layer=>layer.filter(visible));
+  const roads=(preview==='guide'&&baseLayers.guide||baseLayers.roads).map(layer=>layer.filter(visible));
   function line(rows,color,width){
     ctx.lineWidth=width/s;ctx.strokeStyle=color;
     for(const f of rows)ctx.stroke(f.path)
@@ -3558,7 +3560,7 @@ function askShare(j,start){
         if(dialog.open)dialog.close();
         const current=state.orders.find(v=>v.id===j.id&&v.by===state.me.id);
         if(!current||!grant?.link)return toast('Atualize a ordem e tente novamente.');
-        beginGps(current,awake,grant,start)
+        beginGps(current,awake,grant,start,position)
       };
       if(start)await write('start',{order:j.id,position},data=>accept(data.gpsGrant));
       else{
@@ -3575,8 +3577,8 @@ function askShare(j,start){
   openModal('shareDialog')
 }
 let gpsAttempt=0;
-function beginGps(j,awake,grant,start){
-  const t=tracker={order:j.id,run:assignment(j),link:grant.link,receipt:grant.receipt,awake,paused:true,queue:[],split:false};
+function beginGps(j,awake,grant,start,initial){
+  const t=tracker={initial,order:j.id,run:assignment(j),link:grant.link,receipt:grant.receipt,awake,paused:true,queue:[],split:false};
   tracks.delete(j.id);tripRevision++;
   if(backgroundGps){
     const data={owner:state.me.id,order:t.order,run:t.run,link:t.link,receipt:t.receipt,seq:j.seq};
@@ -3627,6 +3629,8 @@ async function dropServer(t){
   }finally{t.retrying=false;lastRead=0}
 }
 function stopGps(remove=true,note=''){
+  window.TeleGuide?.close();
+  $('startGuide').hidden=true;
   const t=tracker;
   tracker=null;
   saveTrip(null);$('gpsBar').hidden=true;
@@ -3807,9 +3811,15 @@ $('driverCenter').onclick=()=>{
   city.setView(p.slice(0,2),Math.max(city.getZoom(),16),{animate:false});followState()
 };
 $('driverFit').onclick=()=>frameTrip(currentTrip());
+function guideTo(id){
+  if(!window.TeleGuide)return toast('A navegação não carregou. Atualize o app e tente novamente.');
+  TeleGuide.open(id)
+}
+$('startGuide').onclick=()=>guideTo(selectedTrip);
 function tripButtons(el,j){
   if(!j.by||(!admin()&&j.by!==state.me.id))return;
   const line=document.createElement('div');line.className='rideBtns';el.append(line);
+  if(!admin()&&tracker?.order===j.id)actionButton(line,'Navegar',()=>guideTo(j.id),'primary','route');
   actionButton(line,'Ver percurso',()=>openTrip(j.id),'secondary','map');
   if(!admin()&&tracker?.order!==j.id)actionButton(line,'Ativar GPS',()=>askShare(j,false),'secondary','crosshair')
 }
@@ -3826,6 +3836,7 @@ function refreshTrips(){
   if(!jobs.some(j=>j.id===selectedTrip)){
     selectedTrip=jobs[0]?.id||'';following='';fitPending=''
   }
+  $('startGuide').hidden=admin()||!tracker||tracker.order!==selectedTrip||!myJob(tracker);
   const sizeChanged=pane.hidden!==!jobs.length;
   pane.hidden=!jobs.length;
   $('mapView').classList.toggle('withTrips',!!jobs.length);
@@ -4613,6 +4624,10 @@ function confirmCollection(){
   })
 }
 
+</script>
+<script src="./navegacao/rotas-9.js"></script>
+<script src="./navegacao/guia-9.js"></script>
+<script>
 boot();
 setInterval(()=>{if(view==='boxes'&&!document.hidden&&!document.querySelector('dialog[open]')&&!$('grid').contains(document.activeElement))renderBoxes()},60000);
 </script>

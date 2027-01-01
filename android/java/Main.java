@@ -20,6 +20,7 @@ public final class Main extends Activity implements LocationListener {
     static final String HOME=ROOT+"index.html";
     static final int ASK=41,PHOTO=42;
     private WebView app;
+    private Guidance guidance;
     private volatile boolean visible;
     private boolean forTrip,asking;
     private String waiting;
@@ -40,6 +41,7 @@ public final class Main extends Activity implements LocationListener {
                 return WindowInsets.CONSUMED;
             });
         }
+        guidance=new Guidance(this);
         app=new WebView(this);
         frame.addView(app,new FrameLayout.LayoutParams(-1,-1));
         setContentView(frame);
@@ -55,7 +57,7 @@ public final class Main extends Activity implements LocationListener {
                 frame.removeView(view);
                 view.destroy();
                 if(app!=view)return true;
-                app=null;waiting=null;callback=null;
+                app=null;waiting=null;callback=null;guidance.pause();
                 main.removeCallbacks(timeout);Fixes.clear(Main.this,Main.this);
                 LinearLayout box=new LinearLayout(Main.this);
                 box.setOrientation(LinearLayout.VERTICAL);box.setGravity(Gravity.CENTER);
@@ -85,12 +87,15 @@ public final class Main extends Activity implements LocationListener {
                 if(url.startsWith(ROOT)){
                     String file=url.substring(ROOT.length());
                     boolean home=r.isForMainFrame()&&file.equals("index.html");
-                    if(home||Arrays.asList("icone-192.png","icone-adaptavel.png","icone-512.png","manifest.webmanifest").contains(file)){
+                    if(home||Arrays.asList("icone-192.png","icone-adaptavel.png","icone-512.png","manifest.webmanifest",
+                            "navegacao/rotas-9.js","navegacao/guia-9.js","navegacao/guia-9.css","navegacao/vias-9.json").contains(file)){
                         try{
-                            String type=home?"text/html":file.endsWith(".png")?"image/png":"application/manifest+json";
+                            String type=home?"text/html":file.endsWith(".png")?"image/png":
+                                file.endsWith(".js")?"application/javascript":file.endsWith(".css")?"text/css":
+                                file.endsWith(".json")?"application/json":"application/manifest+json";
                             HashMap<String,String> headers=new HashMap<>();
                             headers.put("Cache-Control","no-store");
-                            headers.put("Content-Security-Policy","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src "+TripService.API+"; manifest-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'");
+                            headers.put("Content-Security-Policy","default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; connect-src 'self' "+TripService.API+"; manifest-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'");
                             return new WebResourceResponse(type,file.endsWith(".png")?null:"UTF-8",200,"OK",headers,getAssets().open(file));
                         }catch(IOException ignored){}
                     }
@@ -153,6 +158,25 @@ public final class Main extends Activity implements LocationListener {
                 }else locateNow();
             });
         }
+        @JavascriptInterface public String position(String link){
+            if(!visible||link==null||!Fixes.gps(Main.this))return "";
+            try{
+                Location l=TripService.last();
+                if(!link.equals(new JSONObject(TripService.status()).getString("link"))||!Fixes.usable(l))return "";
+                return Fixes.position(l).toString();
+            }catch(Exception ex){return "";}
+        }
+        @JavascriptInterface public void voice(String text){
+            if(text==null||text.length()>300)return;
+            runOnUiThread(()->{
+                if(text.isEmpty())guidance.stop();
+                else if(visible&&Fixes.gps(Main.this)&&!"{}".equals(TripService.status()))guidance.say(text);
+            });
+        }
+        @JavascriptInterface public boolean voiceError(){return guidance.failed;}
+        @JavascriptInterface public void guiding(boolean active){
+            runOnUiThread(()->guidance.screen(active&&visible&&!"{}".equals(TripService.status())));
+        }
         @JavascriptInterface public String status(){return TripService.status();}
         @JavascriptInterface public boolean begin(String spec){
             if(!visible||!Fixes.gps(Main.this)||!TripService.notifications(Main.this)||spec==null||spec.length()>1500)return false;
@@ -196,16 +220,17 @@ public final class Main extends Activity implements LocationListener {
     }
     public void onBackPressed(){
         if(app==null){moveTaskToBack(true);return;}
-        app.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d){if(!d.classList.contains('saving'))d.close();return true}return false})()",
+        app.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d){if(!d.classList.contains('saving'))d.close();return true}return !!(window.TeleGuide&&TeleGuide.back())})()",
             r->{if(!"true".equals(r))moveTaskToBack(true);});
     }
     protected void onResume(){super.onResume();visible=true;if(app!=null)app.onResume();}
-    protected void onPause(){visible=false;if(app!=null)app.onPause();super.onPause();}
+    protected void onPause(){visible=false;guidance.pause();if(app!=null)app.onPause();super.onPause();}
     protected void onStop(){
         if(waiting!=null&&!asking)result(null,"Volte ao aplicativo e tente novamente.");
         super.onStop();
     }
     protected void onDestroy(){
+        guidance.destroy();
         Fixes.clear(this,this);main.removeCallbacksAndMessages(null);
         if(callback!=null)callback.onReceiveValue(null);
         if(app!=null){app.removeJavascriptInterface("TeleAndroid");app.destroy();app=null;}

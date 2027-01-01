@@ -8,6 +8,8 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 mkdir -p "$OUT"/{generated,classes,dex,assets}
 cp "$WEB"/{index.html,icone-192.png,icone-512.png,icone-adaptavel.png,manifest.webmanifest} "$OUT/assets/"
+mkdir -p "$OUT/assets/navegacao"
+cp "$WEB/navegacao"/{rotas-9.js,guia-9.js,guia-9.css,vias-9.json} "$OUT/assets/navegacao/"
 cp -R android/res "$OUT/res"
 cp "$WEB/icone-192.png" "$OUT/res/drawable/logo.png"
 "$B/aapt2" compile --dir "$OUT/res" -o "$OUT/resources.zip"

@@ -30,6 +30,15 @@ public final class TripService extends Service implements LocationListener {
     private String title,lastMessage="";
     static String status(){return summary;}
     static Location last(){return recent;}
+    private boolean fast;
+    static void frequency(boolean navigating){
+        TripService s=active;
+        if(s==null||s.closed||s.fast==navigating)return;
+        try{
+            Fixes.watch(s,s,navigating?1000:3000);
+            s.fast=navigating;
+        }catch(Exception ignored){}
+    }
     static boolean notifications(Context c){
         NotificationManager manager=c.getSystemService(NotificationManager.class);
         NotificationChannel channel=manager.getNotificationChannel(CHANNEL);

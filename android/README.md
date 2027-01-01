@@ -9,6 +9,17 @@ O motorista instala o [APK da equipe](https://jonasrs1992.github.io/Tele-entulho
 
 A administração pode acompanhar pelo [mapa no navegador](https://jonasrs1992.github.io/Tele-entulho/). No navegador do motorista a atualização depende de manter a página visível.
 
+## Navegar dentro do Tele Entulho 9.0
+
+1. Com o veículo parado, toque em **Navegar até o destino** no mapa ou em **Navegar** na ordem que você iniciou.
+2. Confira o local da bandeira, o caminho e as restrições de circulação. Se o ponto estiver errado, toque em **Ajustar**, mova o mapa e toque em **Usar este ponto**. A correção vale para a navegação atual. Se houver apenas um bairro, marque um ponto antes de partir.
+3. Toque em **Iniciar navegação** ou **Confirmar ponto e navegar**. O mapa indica o trecho à frente em azul. O trecho percorrido fica cinza. A previsão usa as ruas locais de Sapiranga, sem trânsito ao vivo. A rota não garante passagem para caminhões. Respeite o limite de altura, peso, largura e a sinalização local.
+4. Com o guia aberto, o app mantém a tela ativa. O alto-falante controla as instruções em português. Toque numa instrução para ouvi-la novamente, com o veículo parado. Se faltar a voz, verifique o volume de mídia e se o Android tem uma voz local em português do Brasil instalada. O alvo volta a seguir sua posição depois de mover o mapa.
+5. O guia aguarda o retorno do GPS se a posição tiver mais de 15 segundos ou imprecisão maior que 40 m. Ao sair do caminho, usa duas leituras para confirmar o desvio. Se houver perda de conexão, o mapa do APK continua no aparelho, mas o painel da equipe pode ficar desatualizado.
+6. No destino, estacione em segurança e toque em **Registrar entrega**, **Confirmar troca** ou **Confirmar retirada**. A chegada não encerra a ordem sozinha. Fechar o guia pelo **X** mantém o GPS da ordem. Ao usar outro aplicativo, a voz fica em pausa e o serviço de localização continua ativo conforme as condições abaixo.
+
+Veja também [dados, limites de cobertura e licença do mapa](../navegacao/DADOS.md).
+
 ## Funcionamento
 
 O aplicativo contém a interface web do mesmo commit. Atualizações do APK devem ser instaladas no aparelho. A interface carrega apenas arquivos incorporados e se comunica com o serviço da equipe por HTTPS. O Android abre Waze, telefone e WhatsApp em aplicativos externos.
